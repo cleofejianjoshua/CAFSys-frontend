@@ -4,19 +4,19 @@
   padding: 32px;
   background: #f2f2f2;
   font-family: Inter, sans-serif;
-  color: #3a4a9f;
+  color: #37489C;
 }
 
-.dashboard-page h1 { font-size: 32px; font-weight: 700; margin: 0; }
-.dashboard-page a { color: #3a4a9f; }
+.dashboard-page h1 { font-size: 32px; font-weight: 700; padding-bottom: 2rem; color: #37489C; }
+.dashboard-page a { color: #37489C; }
 
 .dashboard-stats-row { display: flex; gap: 16px; margin-bottom: 48px; flex-wrap: wrap; }
 .dashboard-stat-card {
   flex: 1;
   min-width: 160px;
-  border: 1px solid #3a4a9f;
+  border: 1px solid #37489C;
   border-radius: 10px;
-  background: #f2f2f2;
+  background: #ffffff;
   padding: 12px;
   text-align: center;
   font-size: 13px;
@@ -34,31 +34,32 @@
   padding: 0 8px;
   margin-bottom: 12px;
 }
-.dashboard-recent-header h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.dashboard-recent-header h2 { margin: 0; font-size: 20px; font-weight: 600; color: #37489C; }
 
 .dashboard-filters { display: flex; gap: 12px; flex-wrap: wrap; }
 .dashboard-pill {
-  border: 1px solid #3a4a9f;
-  background: #f2f2f2;
-  color: #3a4a9f;
-  border-radius: 20px;
+  border: 1px solid #37489C;
+  background: #ffffff;
+  color: #37489C;
+  border-radius: 8px;
   padding: 4px 16px;
   font-size: 13px;
   cursor: pointer;
 }
-.dashboard-pill.active { background: #3a4a9f; color: #fff; }
-.dashboard-pill:focus-visible { outline: 2px solid #3a4a9f; outline-offset: 2px; }
+.dashboard-pill.active { background: #37489C; color: #ffffff; }
+.dashboard-pill:focus-visible { outline: 2px solid #37489C; outline-offset: 2px; }
 
 .dashboard-table-box {
-  border: 1px solid #3a4a9f;
-  border-radius: 10px;
+  border: 1px solid #37489C;
+  background-color: #ffffff;
+  border-radius: 1rem;
   padding: 16px;
   overflow-x: auto;
 }
 .dashboard-table-box table { width: 100%; border-collapse: collapse; }
 .dashboard-table-box th,
 .dashboard-table-box td { padding: 10px; text-align: center; font-size: 13px; }
-.dashboard-table-box th { font-weight: 500; color: #3a4a9f; padding-bottom: 24px; }
+.dashboard-table-box th { font-weight: 500; color: #37489C; padding-bottom: 24px; }
 .dashboard-left { text-align: left; }
 .dashboard-empty { padding: 24px; }
 
