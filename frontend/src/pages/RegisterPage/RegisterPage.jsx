@@ -242,7 +242,6 @@ export const RegisterPage = () => {
                   <option value="BSCS">BSCS</option>
                   <option value="BSIT">BSIT</option>
                   <option value="BSIS">BSIS</option>
-                  <option value="ACT">ACT</option>
                 </select>
               </div>
               {fieldErrors.program && (
