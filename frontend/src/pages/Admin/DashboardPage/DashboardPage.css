@@ -1,0 +1,75 @@
+.dashboard-page {
+  width: 100%;
+  flex: 1;
+  padding: 32px;
+  background: #f2f2f2;
+  font-family: Inter, sans-serif;
+  color: #3a4a9f;
+}
+
+.dashboard-page h1 { font-size: 32px; font-weight: 700; margin: 0; }
+.dashboard-page a { color: #3a4a9f; }
+
+.dashboard-stats-row { display: flex; gap: 16px; margin-bottom: 48px; flex-wrap: wrap; }
+.dashboard-stat-card {
+  flex: 1;
+  min-width: 160px;
+  border: 1px solid #3a4a9f;
+  border-radius: 10px;
+  background: #f2f2f2;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+}
+.dashboard-stat-top { display: flex; justify-content: space-between; }
+.dashboard-stat-count { font-size: 32px; font-weight: 400; margin: 8px 0; color: #111; }
+.dashboard-stat-note { font-size: 13px; }
+
+.dashboard-recent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 8px;
+  margin-bottom: 12px;
+}
+.dashboard-recent-header h2 { margin: 0; font-size: 20px; font-weight: 600; }
+
+.dashboard-filters { display: flex; gap: 12px; flex-wrap: wrap; }
+.dashboard-pill {
+  border: 1px solid #3a4a9f;
+  background: #f2f2f2;
+  color: #3a4a9f;
+  border-radius: 20px;
+  padding: 4px 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.dashboard-pill.active { background: #3a4a9f; color: #fff; }
+.dashboard-pill:focus-visible { outline: 2px solid #3a4a9f; outline-offset: 2px; }
+
+.dashboard-table-box {
+  border: 1px solid #3a4a9f;
+  border-radius: 10px;
+  padding: 16px;
+  overflow-x: auto;
+}
+.dashboard-table-box table { width: 100%; border-collapse: collapse; }
+.dashboard-table-box th,
+.dashboard-table-box td { padding: 10px; text-align: center; font-size: 13px; }
+.dashboard-table-box th { font-weight: 500; color: #3a4a9f; padding-bottom: 24px; }
+.dashboard-left { text-align: left; }
+.dashboard-empty { padding: 24px; }
+
+.dashboard-view-more { text-align: center; margin-top: 16px; font-size: 13px; }
+
+@media (max-width: 640px) {
+  .dashboard-page {
+    padding: 24px 1.25rem;
+  }
+
+  .dashboard-stats-row {
+    margin-bottom: 32px;
+  }
+}

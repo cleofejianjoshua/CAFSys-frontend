@@ -1,0 +1,67 @@
+export const dashboardStats = [
+  { label: 'Total', count: 12, latest: 'Latest Concern Title...' },
+  { label: 'Pending', count: 3, latest: 'Latest Pending Title...' },
+  { label: 'Ongoing', count: 4, latest: 'Latest Ongoing Title...' },
+  { label: 'Resolved', count: 5, latest: 'Latest Resolved Title...' },
+  { label: 'Overdue', count: 0, latest: 'No overdue concern', noLink: true },
+]
+
+export const sampleConcerns = [
+  {
+    id: 'C-000012',
+    status: 'Ongoing',
+    title: 'The title of Concern #12',
+    category: 'Events, Facilities',
+    reports: 6,
+    up: 11,
+    down: 0,
+    created: '10/11/2026',
+    updated: '10/14/2026',
+  },
+  {
+    id: 'C-000011',
+    status: 'Resolved',
+    title: 'The title for teacher',
+    category: 'Teacher',
+    reports: 2,
+    up: 3,
+    down: 4,
+    created: '9/11/2026',
+    updated: '9/27/2026',
+  },
+  {
+    id: 'C-000010',
+    status: 'Pending',
+    title: 'The title for the concern',
+    category: 'Others',
+    reports: 1,
+    up: 2,
+    down: 1,
+    created: '9/05/2026',
+    updated: '9/06/2026',
+  },
+  {
+    id: 'C-000009',
+    status: 'Pending',
+    title: 'The title for the concern',
+    category: 'Others',
+    reports: 3,
+    up: 5,
+    down: 0,
+    created: '9/01/2026',
+    updated: '9/02/2026',
+  },
+  {
+    id: 'C-000008',
+    status: 'Ongoing',
+    title: 'The title for the concern',
+    category: 'Others',
+    reports: 2,
+    up: 1,
+    down: 1,
+    created: '8/28/2026',
+    updated: '9/03/2026',
+  },
+]
+
+export const dashboardFilters = ['All', 'Pending', 'Ongoing', 'Resolved', 'Overdue']
