@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import cafsysLogoImg from '../assets/cafsys-logo.png'
 
 export const Navbar = () => {
   const { isAuthenticated, logout } = useAuth()
@@ -30,22 +31,16 @@ export const Navbar = () => {
             color: 'var(--primary-color)',
           }}
         >
-          <div
+          <img
+            src={cafsysLogoImg}
+            alt="CAFSys Logo"
             style={{
-              width: '36px',
-              height: '36px',
-              borderRadius: 'var(--radius-md)',
-              backgroundColor: 'var(--primary-color)',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              fontSize: '1.1rem',
+              width: '38px',
+              height: '38px',
+              objectFit: 'contain',
+              display: 'block',
             }}
-          >
-            C
-          </div>
+          />
           <div>
             <div style={{ fontWeight: 700, fontSize: '1.2rem', lineHeight: 1 }}>CAFSys</div>
             <div
