@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Eye, EyeOff, AlertCircle, CheckCircle2 } from 'lucide-react'
-import BrandLogo from '../../components/BrandLogo/BrandLogo'
+import BrandLogo from '../../components/brand_logo/BrandLogo'
 import { useAuth } from '../../hooks/useAuth'
 import authService from '../../services/authService'
 import './LoginPage.css'
