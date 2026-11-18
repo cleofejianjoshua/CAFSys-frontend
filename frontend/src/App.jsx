@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import AdminPage from './pages/Admin/AdminPage'
+import StudentPage from './pages/Student/StudentPage'
 import LoginPage from './pages/login_page/LoginPage'
 import RegisterPage from './pages/register_page/RegisterPage'
 
@@ -11,6 +12,7 @@ export const ENABLE_AUTH_GUARD = false
 export function App() {
   const { user, loading } = useAuth()
   const isAdmin = String(user?.role).toLowerCase() === 'admin'
+  const isStudent = String(user?.role).toLowerCase() === 'student'
 
   if (loading) {
     return null
@@ -22,6 +24,7 @@ export function App() {
       <main style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <Routes>
           <Route path="/admin/*" element={<AdminPage />} />
+          <Route path="/student/*" element={<StudentPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/" element={<LoginPage />} />
@@ -40,20 +43,45 @@ export function App() {
           element={isAdmin ? <AdminPage /> : <Navigate to="/login" replace />}
         />
         <Route
+          path="/student/*"
+          element={isStudent ? <StudentPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
           path="/"
-          element={isAdmin ? <Navigate to="/admin/dashboard" replace /> : <LoginPage />}
+          element={
+            isAdmin
+              ? <Navigate to="/admin/dashboard" replace />
+              : isStudent
+              ? <Navigate to="/student/home" replace />
+              : <LoginPage />
+          }
         />
         <Route
           path="/login"
-          element={isAdmin ? <Navigate to="/admin/dashboard" replace /> : <LoginPage />}
+          element={
+            isAdmin
+              ? <Navigate to="/admin/dashboard" replace />
+              : isStudent
+              ? <Navigate to="/student/home" replace />
+              : <LoginPage />
+          }
         />
         <Route
           path="/register"
-          element={isAdmin ? <Navigate to="/admin/dashboard" replace /> : <RegisterPage />}
+          element={
+            isAdmin || isStudent
+              ? <Navigate to="/" replace />
+              : <RegisterPage />
+          }
         />
         <Route
           path="*"
-          element={<Navigate to={isAdmin ? '/admin/dashboard' : '/'} replace />}
+          element={
+            <Navigate
+              to={isAdmin ? '/admin/dashboard' : isStudent ? '/student/home' : '/'}
+              replace
+            />
+          }
         />
       </Routes>
     </main>

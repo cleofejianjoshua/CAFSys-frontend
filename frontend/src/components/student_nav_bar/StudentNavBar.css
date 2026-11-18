@@ -1,0 +1,64 @@
+/* Student Navigation Bar */
+.student-navbar {
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  padding: 0.85rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.student-navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.student-navbar-brand {
+  text-decoration: none;
+  color: var(--primary-color);
+  font-weight: 700;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.student-navbar-brand:hover {
+  text-decoration: none;
+  color: var(--primary-hover);
+}
+
+.student-navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.student-nav-link {
+  color: var(--text-main);
+  font-size: 0.95rem;
+  font-weight: 400;
+  text-decoration: none;
+  padding: 0.2rem 0;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.student-nav-link:hover {
+  color: var(--primary-color);
+  text-decoration: none;
+}
+
+.student-nav-link.active {
+  color: var(--primary-color);
+  font-weight: 700;
+  border-bottom-color: var(--primary-color);
+}
+
+.student-navbar-signout {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.875rem;
+  flex-shrink: 0;
+}
