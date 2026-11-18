@@ -1,3 +1,437 @@
-.student-page {
-  padding: 2rem 1.25rem;
+/* =========================================================
+   StudentConcernsPage.css - Student Concern Board Styling
+   ========================================================= */
+
+.concerns-page-wrapper {
+  flex: 1;
+  min-height: calc(100vh - 65px);
+  background-color: #f2f2f2;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #37489c;
+  padding: 2rem 2.5rem 3.5rem;
+}
+
+.concerns-page-container {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* ================= Top Header Section ================= */
+.concerns-top-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.concerns-title-area {
+  max-width: 600px;
+}
+
+.concerns-main-title {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #2b3e83;
+  margin: 0 0 0.4rem 0;
+  letter-spacing: -0.02em;
+}
+
+.concerns-subtitle {
+  font-size: 0.95rem;
+  color: #55688a;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.concerns-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Search Bar */
+.concerns-search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 320px;
+}
+
+.concerns-search-icon {
+  position: absolute;
+  left: 0.95rem;
+  color: #64748b;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.concerns-search-wrapper input[type="text"].concerns-search-input {
+  width: 100%;
+  padding: 0.65rem 1rem 0.65rem 2.75rem;
+  background-color: #ffffff;
+  border: 1.5px solid #8fa2d4;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #1e293b;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  font-family: inherit;
+}
+
+.concerns-search-input::placeholder {
+  color: #94a3b8;
+}
+
+.concerns-search-input:focus {
+  border-color: #37489c;
+  box-shadow: 0 0 0 3px rgba(55, 72, 156, 0.15);
+}
+
+/* Submit Feedback Button */
+.concerns-submit-btn {
+  background-color: #37489c;
+  color: #ffffff;
+  border: 1.5px solid #37489c;
+  border-radius: 8px;
+  padding: 0.65rem 1.4rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+
+.concerns-submit-btn:hover {
+  background-color: #293879;
+  border-color: #293879;
+}
+
+.concerns-submit-btn:active {
+  transform: translateY(1px);
+}
+
+/* ================= Controls & Filter Row ================= */
+.concerns-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+/* Category Pills */
+.concerns-category-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.category-pill {
+  border: 1.5px solid #8fa2d4;
+  background-color: #ffffff;
+  color: #37489c;
+  border-radius: 8px;
+  padding: 0.35rem 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.category-pill:hover:not(.active) {
+  border-color: #37489c;
+  background-color: #f8faff;
+}
+
+.category-pill.active {
+  background-color: #37489c;
+  border-color: #37489c;
+  color: #ffffff;
+}
+
+/* Dropdown Filters (Status & Sort) */
+.concerns-dropdown-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.filter-select-group {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.filter-select-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.concerns-select {
+  padding: 0.42rem 0.85rem;
+  background-color: #ffffff;
+  border: 1.5px solid #8fa2d4;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #1e293b;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.concerns-select:focus {
+  border-color: #37489c;
+}
+
+/* ================= Cards Grid ================= */
+.concerns-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+/* Single Concern Card */
+.concern-card {
+  background-color: #ffffff;
+  border: 1.5px solid #8fa2d4;
+  border-radius: 14px;
+  padding: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.concern-card:hover {
+  box-shadow: 0 6px 16px rgba(55, 72, 156, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Card Header: Upvote Widget + Title */
+.concern-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+/* Vertical Upvote Pill */
+.vote-widget {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #8fa2d4;
+  border-radius: 8px;
+  padding: 0.2rem 0.35rem;
+  background-color: #ffffff;
+  min-width: 42px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.vote-btn {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 0.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.vote-btn:hover {
+  color: #37489c;
+  background-color: #eff6ff;
+}
+
+.vote-btn.active-up {
+  color: #2563eb;
+}
+
+.vote-btn.active-down {
+  color: #dc2626;
+}
+
+.vote-count {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0.1rem 0;
+}
+
+.concern-card-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: #24346e;
+  margin: 0;
+  line-height: 1.35;
+  flex: 1;
+}
+
+/* Card Description */
+.concern-card-description {
+  font-size: 0.875rem;
+  color: #475569;
+  line-height: 1.5;
+  margin: 0 0 1rem 0;
+  flex-grow: 1;
+}
+
+/* Meta Badges (Report Count, Status, Category) */
+.concern-badges-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
+}
+
+.badge-report-count {
+  border: 1px solid #8fa2d4;
+  background-color: #ffffff;
+  color: #37489c;
+  border-radius: 20px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-status {
+  border-radius: 20px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-status.in-progress {
+  border: 1px solid #93c5fd;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.badge-status.under-review {
+  border: 1px solid #fed7aa;
+  background-color: #fff7ed;
+  color: #c2410c;
+}
+
+.badge-status.resolved {
+  border: 1px solid #bbf7d0;
+  background-color: #f0fdf4;
+  color: #15803d;
+}
+
+.badge-status.pending {
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  color: #64748b;
+}
+
+.badge-category {
+  background-color: #f1f5f9;
+  color: #475569;
+  border-radius: 20px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+/* Official Response Container */
+.official-response-box {
+  border: 1px solid #8fa2d4;
+  border-radius: 8px;
+  padding: 0.75rem 0.9rem;
+  background-color: #f8faff;
+  margin-top: auto;
+}
+
+.official-response-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #37489c;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.official-response-text {
+  font-size: 0.82rem;
+  color: #334155;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* Empty State */
+.concerns-empty-state {
+  grid-column: 1 / -1;
+  background-color: #ffffff;
+  border: 1.5px dashed #8fa2d4;
+  border-radius: 14px;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+}
+
+.concerns-empty-state h3 {
+  font-size: 1.25rem;
+  color: #2b3e83;
+  margin: 0 0 0.5rem 0;
+}
+
+.concerns-empty-state p {
+  color: #64748b;
+  font-size: 0.9rem;
+  margin: 0 0 1.25rem 0;
+}
+
+/* ================= Responsive Layout ================= */
+@media (max-width: 1100px) {
+  .concerns-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .concerns-page-wrapper {
+    padding: 1.5rem 1rem 2.5rem;
+  }
+
+  .concerns-top-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .concerns-header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .concerns-search-wrapper {
+    min-width: 100%;
+  }
+
+  .concerns-grid {
+    grid-template-columns: 1fr;
+  }
 }
