@@ -6,7 +6,6 @@ import './StudentNavBar.css'
 export const studentLinks = [
   { label: 'Home', path: '/student/home' },
   { label: 'Concerns', path: '/student/concerns' },
-  { label: 'Submit Feedback', path: '/student/submit-feedback' },
   { label: 'Teacher Evaluation', path: '/student/teacher-evaluation' },
 ]
 
