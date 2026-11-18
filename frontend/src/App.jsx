@@ -1,8 +1,12 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import AdminPage from './pages/Admin/AdminPage'
-import LoginPage from './pages/LoginPage/LoginPage'
-import RegisterPage from './pages/RegisterPage/RegisterPage'
+import LoginPage from './pages/login_page/LoginPage'
+import RegisterPage from './pages/register_page/RegisterPage'
+
+// Set to true to enforce login and role protection.
+// Set to false for development testing to freely access all pages.
+export const ENABLE_AUTH_GUARD = false
 
 export function App() {
   const { user, loading } = useAuth()
@@ -12,6 +16,22 @@ export function App() {
     return null
   }
 
+  // Development Mode: All pages accessible directly without login
+  if (!ENABLE_AUTH_GUARD) {
+    return (
+      <main style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <Routes>
+          <Route path="/admin/*" element={<AdminPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/" element={<LoginPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    )
+  }
+
+  // Protected Mode: Auth guard strictly enforced
   return (
     <main style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <Routes>

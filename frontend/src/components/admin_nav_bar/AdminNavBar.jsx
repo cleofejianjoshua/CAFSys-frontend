@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { ENABLE_AUTH_GUARD } from '../../App'
 
 export const adminLinks = [
   { label: 'Dashboard', path: '/admin/dashboard' },
@@ -11,7 +12,7 @@ export const adminLinks = [
 export const AdminNavBar = () => {
   const { user, logout } = useAuth()
 
-  if (String(user?.role).toLowerCase() !== 'admin') {
+  if (ENABLE_AUTH_GUARD && String(user?.role).toLowerCase() !== 'admin') {
     return null
   }
 
