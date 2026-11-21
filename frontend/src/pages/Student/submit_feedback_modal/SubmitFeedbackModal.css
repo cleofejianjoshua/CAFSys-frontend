@@ -1,35 +1,228 @@
-.modal-overlay {
+.feedback-modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(0, 0, 0, 0.45);
+  background-color: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
+  padding: 1.25rem;
+  overflow-y: auto;
 }
 
-.modal-container {
-  background: var(--bg-card);
+.feedback-modal-card {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 2rem;
   width: 100%;
-  max-width: 520px;
+  max-width: 480px;
+  padding: 2rem;
   position: relative;
   box-shadow: var(--shadow-xl);
+  margin: auto;
 }
 
-.modal-close-btn {
+.feedback-modal-close {
   position: absolute;
   top: 1rem;
   right: 1rem;
   background: none;
   border: none;
-  font-size: 1.5rem;
   color: var(--text-muted);
   cursor: pointer;
-  line-height: 1;
+  padding: 0.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.modal-close-btn:hover {
+.feedback-modal-close:hover {
+  background-color: var(--bg-subtle);
   color: var(--text-main);
+}
+
+.feedback-modal-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+.feedback-modal-logo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  margin-bottom: 0.5rem;
+}
+
+.feedback-modal-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+}
+
+/* Form Layout */
+.feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.feedback-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+}
+
+.feedback-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.feedback-textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* Input error state helper */
+.has-error {
+  border-color: var(--status-danger) !important;
+}
+
+.feedback-helper-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+
+.feedback-field-error {
+  color: var(--status-danger);
+  font-size: 0.78rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.word-count-valid {
+  color: var(--status-success);
+}
+
+.word-count-limit {
+  color: var(--status-danger);
+  font-weight: 600;
+}
+
+/* File Attachment Dropzone */
+.feedback-dropzone {
+  border: 1.5px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  background-color: var(--bg-subtle);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.feedback-dropzone:hover,
+.feedback-dropzone.is-dragging {
+  border-color: var(--primary-color);
+  background-color: var(--primary-light);
+}
+
+.dropzone-icon {
+  color: var(--primary-color);
+}
+
+.dropzone-text {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.dropzone-text span {
+  color: var(--primary-color);
+  text-decoration: underline;
+}
+
+.dropzone-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.dropzone-file-input {
+  display: none;
+}
+
+.feedback-attached-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.attached-file-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.attached-file-name {
+  color: var(--text-main);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attached-file-size {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.attached-file-remove {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.2rem;
+  display: flex;
+}
+
+.attached-file-remove:hover {
+  color: var(--status-danger);
+}
+
+/* Success Card */
+.feedback-success-card {
+  text-align: center;
+  padding: 1.5rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.feedback-success-icon {
+  color: var(--status-success);
 }

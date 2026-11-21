@@ -25,6 +25,23 @@ export const StudentConcernsPage = () => {
   const [selectedSort, setSelectedSort] = useState('most-voted')
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false)
 
+  // Add newly submitted feedback to the live list
+  const handleFeedbackSubmitted = (newFeedback) => {
+    const newConcern = {
+      id: Date.now(),
+      title: newFeedback.title,
+      description: newFeedback.description,
+      category: newFeedback.category,
+      status: 'Under Review',
+      voteCount: 1,
+      userVoted: 'up',
+      reportCount: 1,
+      date: new Date().toISOString().split('T')[0],
+      officialResponse: null,
+    }
+    setConcerns((prev) => [newConcern, ...prev])
+  }
+
   // Handle interactive upvoting & downvoting
   const handleVote = (id, type) => {
     setConcerns((prev) =>
@@ -305,6 +322,7 @@ export const StudentConcernsPage = () => {
       <SubmitFeedbackModal
         isOpen={isFeedbackModalOpen}
         onClose={() => setIsFeedbackModalOpen(false)}
+        onFeedbackSubmitted={handleFeedbackSubmitted}
       />
     </div>
   )
