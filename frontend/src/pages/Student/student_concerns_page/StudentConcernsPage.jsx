@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Search,
   ChevronUp,
@@ -17,6 +18,7 @@ import {
 import './StudentConcernsPage.css'
 
 export const StudentConcernsPage = () => {
+  const navigate = useNavigate()
   // State for controls
   const [concerns, setConcerns] = useState(sampleConcerns)
   const [searchTerm, setSearchTerm] = useState('')
@@ -252,15 +254,24 @@ export const StudentConcernsPage = () => {
             </div>
           ) : (
             filteredConcerns.map((concern) => (
-              <article key={concern.id} className="concern-card">
+              <article
+                key={concern.id}
+                className="concern-card"
+                onClick={() => navigate(`/student/concerns/${concern.id}`)}
+                style={{ cursor: 'pointer' }}
+              >
                 {/* Header: Vertical Vote Widget + Title */}
                 <div className="concern-card-header">
-                  <div className="vote-widget">
+                  <div className="vote-widget" onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
-                      className={`vote-btn ${concern.userVoted === 'up' ? 'active-up' : ''
-                        }`}
-                      onClick={() => handleVote(concern.id, 'up')}
+                      className={`vote-btn ${
+                        concern.userVoted === 'up' ? 'active-up' : ''
+                      }`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleVote(concern.id, 'up')
+                      }}
                       aria-label="Upvote concern"
                       title="Upvote"
                     >
@@ -269,9 +280,13 @@ export const StudentConcernsPage = () => {
                     <span className="vote-count">{concern.voteCount}</span>
                     <button
                       type="button"
-                      className={`vote-btn ${concern.userVoted === 'down' ? 'active-down' : ''
-                        }`}
-                      onClick={() => handleVote(concern.id, 'down')}
+                      className={`vote-btn ${
+                        concern.userVoted === 'down' ? 'active-down' : ''
+                      }`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleVote(concern.id, 'down')
+                      }}
                       aria-label="Downvote concern"
                       title="Downvote"
                     >
