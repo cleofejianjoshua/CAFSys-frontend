@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import './ReportsPage.css'
-import { sampleReports } from './ReportsSampleData'
+import { sampleReports } from './reportsSampleData'
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20]
 
