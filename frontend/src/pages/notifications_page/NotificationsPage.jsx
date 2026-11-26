@@ -1,5 +1,15 @@
 import { useMemo, useState } from 'react'
-import { Bell, Check, CheckCheck, Info, Megaphone, RefreshCw } from 'lucide-react'
+import {
+  Bell,
+  Check,
+  CheckCheck,
+  ClipboardCheck,
+  FileText,
+  Info,
+  Megaphone,
+  RefreshCw,
+  Users,
+} from 'lucide-react'
 import { useNotifications } from '../../context/NotificationContext'
 import './NotificationsPage.css'
 
@@ -11,11 +21,19 @@ const statusIcons = {
   Reminder: Bell,
   Resolved: Check,
   Info,
+  'New Concern': Bell,
+  'Concern Activity': Users,
+  Evaluation: ClipboardCheck,
+  Report: FileText,
 }
 
-export const NotificationsPage = () => {
-  const { notifications, markAsRead, markAllAsRead } = useNotifications()
+export const NotificationsPage = ({ role }) => {
+  const { notifications, markAsRead, markAllAsRead } = useNotifications(role)
   const [activeTab, setActiveTab] = useState('All')
+  const description =
+    role === 'admin'
+      ? 'Stay on top of student concerns, reports, and evaluation activity.'
+      : 'Stay up to date with your concerns and campus activity.'
 
   const filteredNotifications = useMemo(
     () =>
@@ -32,7 +50,7 @@ export const NotificationsPage = () => {
       <header className="notifications-header">
         <div>
           <h1 id="notifications-title">Notifications</h1>
-          <p>Stay up to date with your campus activity.</p>
+          <p>{description}</p>
         </div>
         <button
           type="button"

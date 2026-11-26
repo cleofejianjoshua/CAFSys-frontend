@@ -45,7 +45,7 @@ export const AdminNavBar = () => {
           ))}
         </nav>
         <div className="portal-navbar-actions">
-          <NotificationNavLink to="/admin/notifications" />
+          <NotificationNavLink to="/admin/notifications" role="admin" />
           <NavbarAccount user={user} role="Admin" />
           <button
             type="button"

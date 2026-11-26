@@ -46,7 +46,7 @@ export const StudentNavBar = () => {
         </nav>
 
         <div className="portal-navbar-actions">
-          <NotificationNavLink to="/student/notifications" />
+          <NotificationNavLink to="/student/notifications" role="student" />
           <NavbarAccount user={user} role="Student" />
           <button
             type="button"

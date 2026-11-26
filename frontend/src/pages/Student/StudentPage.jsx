@@ -13,7 +13,7 @@ export const StudentPage = () => (
       <Route path="home" element={<HomePage />} />
       <Route path="concerns" element={<StudentConcernsPage />} />
       <Route path="teacher-evaluation" element={<StudentTeacherEvaluationPage />} />
-      <Route path="notifications" element={<NotificationsPage />} />
+      <Route path="notifications" element={<NotificationsPage role="student" />} />
       <Route path="*" element={<Navigate to="home" replace />} />
     </Routes>
   </>

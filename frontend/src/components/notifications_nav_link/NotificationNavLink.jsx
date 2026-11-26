@@ -3,8 +3,8 @@ import { NavLink } from 'react-router-dom'
 import { useNotifications } from '../../context/NotificationContext'
 import './NotificationNavLink.css'
 
-export const NotificationNavLink = ({ to }) => {
-  const { unreadCount } = useNotifications()
+export const NotificationNavLink = ({ to, role }) => {
+  const { unreadCount } = useNotifications(role)
 
   return (
     <NavLink

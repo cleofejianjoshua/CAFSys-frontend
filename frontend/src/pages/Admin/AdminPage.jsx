@@ -15,7 +15,7 @@ export const AdminPage = () => (
       <Route path="concerns" element={<ConcernsPage />} />
       <Route path="reports" element={<ReportsPage />} />
       <Route path="teacher-evaluation" element={<TeacherEvaluationPage />} />
-      <Route path="notifications" element={<NotificationsPage />} />
+      <Route path="notifications" element={<NotificationsPage role="admin" />} />
       <Route path="*" element={<Navigate to="dashboard" replace />} />
     </Routes>
   </>
