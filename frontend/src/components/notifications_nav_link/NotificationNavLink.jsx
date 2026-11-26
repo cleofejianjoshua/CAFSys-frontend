@@ -1,6 +1,6 @@
 import { Bell } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { useNotifications } from '../context/NotificationContext'
+import { useNotifications } from '../../context/NotificationContext'
 import './NotificationNavLink.css'
 
 export const NotificationNavLink = ({ to }) => {

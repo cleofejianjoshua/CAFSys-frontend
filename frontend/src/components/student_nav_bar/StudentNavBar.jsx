@@ -1,8 +1,11 @@
 import { Link, NavLink } from 'react-router-dom'
+import { LogOut } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { ENABLE_AUTH_GUARD } from '../../App'
-import NotificationNavLink from '../NotificationNavLink'
-import './StudentNavBar.css'
+import NotificationNavLink from '../notifications_nav_link/NotificationNavLink'
+import NavbarAccount from '../navbar_account/NavbarAccount'
+import cafsysLogoImg from '../../assets/cafsys-logo.png'
+import '../PortalNavbar.css'
 
 export const studentLinks = [
   { label: 'Home', path: '/student/home' },
@@ -18,37 +21,42 @@ export const StudentNavBar = () => {
   }
 
   return (
-    <header className="student-navbar">
-      <div className="student-navbar-inner container">
-        {/* Brand */}
-        <Link to="/student/home" className="student-navbar-brand">
-          CAFSys
+    <header className="portal-navbar">
+      <div className="portal-navbar-inner container">
+        <Link to="/student/home" className="portal-navbar-brand">
+          <img src={cafsysLogoImg} alt="" />
+          <span className="portal-navbar-brand-text">
+            <span className="portal-navbar-brand-name">CAFSys</span>
+            <span className="portal-navbar-brand-subtitle">College of Computer Studies</span>
+          </span>
         </Link>
 
-        {/* Nav Links */}
-        <nav aria-label="Student navigation" className="student-navbar-links">
+        <nav aria-label="Student navigation" className="portal-navbar-links">
           {studentLinks.map(({ label, path }) => (
             <NavLink
               key={path}
               to={path}
               className={({ isActive }) =>
-                isActive ? 'student-nav-link active' : 'student-nav-link'
+                isActive ? 'portal-nav-link active' : 'portal-nav-link'
               }
             >
               {label}
             </NavLink>
           ))}
-          <NotificationNavLink to="/student/notifications" />
         </nav>
 
-        {/* Sign Out */}
-        <button
-          type="button"
-          className="btn btn-outline student-navbar-signout"
-          onClick={logout}
-        >
-          Sign Out
-        </button>
+        <div className="portal-navbar-actions">
+          <NotificationNavLink to="/student/notifications" />
+          <NavbarAccount user={user} role="Student" />
+          <button
+            type="button"
+            className="btn btn-outline portal-navbar-signout"
+            onClick={logout}
+          >
+            <LogOut size={14} aria-hidden="true" />
+            Sign Out
+          </button>
+        </div>
       </div>
     </header>
   )
