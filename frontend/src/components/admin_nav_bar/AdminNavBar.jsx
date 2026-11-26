@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { ENABLE_AUTH_GUARD } from '../../App'
+import NotificationNavLink from '../NotificationNavLink'
 
 export const adminLinks = [
   { label: 'Dashboard', path: '/admin/dashboard' },
@@ -63,6 +64,7 @@ export const AdminNavBar = () => {
               {label}
             </NavLink>
           ))}
+          <NotificationNavLink to="/admin/notifications" />
           <button
             type="button"
             className="btn btn-outline"

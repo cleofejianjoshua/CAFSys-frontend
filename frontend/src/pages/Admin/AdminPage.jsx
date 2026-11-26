@@ -4,6 +4,7 @@ import ConcernsPage from './concerns_page/ConcernsPage'
 import DashboardPage from './dashboard_page/DashboardPage'
 import ReportsPage from './reports_page/ReportsPage'
 import TeacherEvaluationPage from './teacher_evaluation_page/TeacherEvaluationPage'
+import NotificationsPage from '../notifications_page/NotificationsPage'
 
 export const AdminPage = () => (
   <>
@@ -14,6 +15,7 @@ export const AdminPage = () => (
       <Route path="concerns" element={<ConcernsPage />} />
       <Route path="reports" element={<ReportsPage />} />
       <Route path="teacher-evaluation" element={<TeacherEvaluationPage />} />
+      <Route path="notifications" element={<NotificationsPage />} />
       <Route path="*" element={<Navigate to="dashboard" replace />} />
     </Routes>
   </>

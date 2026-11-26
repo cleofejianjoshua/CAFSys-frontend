@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { ENABLE_AUTH_GUARD } from '../../App'
+import NotificationNavLink from '../NotificationNavLink'
 import './StudentNavBar.css'
 
 export const studentLinks = [
@@ -37,6 +38,7 @@ export const StudentNavBar = () => {
               {label}
             </NavLink>
           ))}
+          <NotificationNavLink to="/student/notifications" />
         </nav>
 
         {/* Sign Out */}

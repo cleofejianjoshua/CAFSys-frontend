@@ -3,6 +3,7 @@ import StudentNavBar from '../../components/student_nav_bar/StudentNavBar'
 import HomePage from './home_page/HomePage'
 import StudentConcernsPage from './student_concerns_page/StudentConcernsPage'
 import StudentTeacherEvaluationPage from './student_teacher_evaluation_page/StudentTeacherEvaluationPage'
+import NotificationsPage from '../notifications_page/NotificationsPage'
 
 export const StudentPage = () => (
   <>
@@ -12,6 +13,7 @@ export const StudentPage = () => (
       <Route path="home" element={<HomePage />} />
       <Route path="concerns" element={<StudentConcernsPage />} />
       <Route path="teacher-evaluation" element={<StudentTeacherEvaluationPage />} />
+      <Route path="notifications" element={<NotificationsPage />} />
       <Route path="*" element={<Navigate to="home" replace />} />
     </Routes>
   </>

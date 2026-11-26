@@ -57,6 +57,15 @@
   border-bottom-color: var(--primary-color);
 }
 
+.student-navbar-links .notification-nav-link {
+  color: var(--text-main);
+}
+
+.student-navbar-links .notification-nav-link.active,
+.student-navbar-links .notification-nav-link:hover {
+  color: var(--primary-color);
+}
+
 .student-navbar-signout {
   padding: 0.45rem 0.9rem;
   font-size: 0.875rem;
