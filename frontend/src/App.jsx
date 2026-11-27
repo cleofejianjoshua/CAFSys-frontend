@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
-import AdminPage from './pages/Admin/AdminPage'
+import AdminPage from './pages/admin/AdminPage'
 import StudentPage from './pages/Student/StudentPage'
 import LoginPage from './pages/login_page/LoginPage'
 import RegisterPage from './pages/register_page/RegisterPage'
@@ -52,8 +52,8 @@ export function App() {
             isAdmin
               ? <Navigate to="/admin/dashboard" replace />
               : isStudent
-              ? <Navigate to="/student/home" replace />
-              : <LoginPage />
+                ? <Navigate to="/student/home" replace />
+                : <LoginPage />
           }
         />
         <Route
@@ -62,8 +62,8 @@ export function App() {
             isAdmin
               ? <Navigate to="/admin/dashboard" replace />
               : isStudent
-              ? <Navigate to="/student/home" replace />
-              : <LoginPage />
+                ? <Navigate to="/student/home" replace />
+                : <LoginPage />
           }
         />
         <Route

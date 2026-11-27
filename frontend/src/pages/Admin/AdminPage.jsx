@@ -1,9 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AdminNavBar from '../../components/admin_nav_bar/AdminNavBar'
-import ConcernsPage from '../admin/concerns_page/ConcernsPage'
-import DashboardPage from '../admin/dashboard_page/DashboardPage'
-import ReportsPage from '../admin/reports_page/ReportsPage'
-import TeacherEvaluationPage from '../admin/teacher_evaluation_page/TeacherEvaluationPage'
+import ConcernsPage from './concerns_page/ConcernsPage'
+import DashboardPage from './dashboard_page/DashboardPage'
+import ReportsPage from './reports_page/ReportsPage'
+import TeacherEvaluationPage from './teacher_evaluation_page/TeacherEvaluationPage'
 import NotificationsPage from '../notifications_page/NotificationsPage'
 
 export const AdminPage = () => (
