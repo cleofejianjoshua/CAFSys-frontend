@@ -68,8 +68,8 @@ export const RegisterPage = () => {
 
     if (!formData.password) {
       errors.password = 'Password is required.'
-    } else if (formData.password.length < 6) {
-      errors.password = 'Password must be at least 6 characters long.'
+    } else if (formData.password.length < 8) {
+      errors.password = 'Password must be at least 8 characters long.'
     }
 
     setFieldErrors(errors)
@@ -89,10 +89,7 @@ export const RegisterPage = () => {
 
     try {
       await authService.register({
-        studentId: formData.studentId.trim(),
         email: formData.email.trim(),
-        program: formData.program.trim(),
-        yearLevel: formData.yearLevel.trim(),
         password: formData.password,
       })
 

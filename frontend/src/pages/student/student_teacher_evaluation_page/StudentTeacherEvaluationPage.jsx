@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import {
   Search,
   Lock,
@@ -7,18 +7,16 @@ import {
   AlertCircle,
   RotateCcw,
 } from 'lucide-react'
-import {
-  sampleTeachers,
-  teacherDepartments,
-  evaluationCriteriaStep1,
-  evaluationCriteriaStep2,
-} from './teachersSampleData'
+import evaluationService from '../../../services/evaluationService'
 import '../student_concerns_page/StudentConcernsPage.css'
 import './StudentTeacherEvaluationPage.css'
 
 export const StudentTeacherEvaluationPage = () => {
   // Directory state
-  const [teachers, setTeachers] = useState(sampleTeachers)
+  const [teachers, setTeachers] = useState([])
+  const [criteria, setCriteria] = useState([])
+  const [teacherDepartments, setTeacherDepartments] = useState(['All'])
+  const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedDept, setSelectedDept] = useState('All')
 
@@ -28,6 +26,37 @@ export const StudentTeacherEvaluationPage = () => {
   const [ratings, setRatings] = useState({})
   const [comments, setComments] = useState('')
   const [errorMsg, setErrorMsg] = useState(null)
+  const evaluationCriteriaStep1 = criteria.slice(0, Math.ceil(criteria.length / 2))
+  const evaluationCriteriaStep2 = criteria.slice(Math.ceil(criteria.length / 2))
+
+  useEffect(() => {
+    const loadEvaluationData = async () => {
+      try {
+        setLoading(true)
+        const [teacherResponse, criteriaResponse] = await Promise.all([
+          evaluationService.getTeachers({ limit: 100 }),
+          evaluationService.getCriteria(),
+        ])
+        setTeachers((teacherResponse.teachers || []).map((teacher) => ({
+          id: String(teacher.id),
+          name: teacher.name,
+          department: teacher.department,
+          currentEvaluations: 0,
+          status: teacher.already_evaluated ? 'Completed' : 'Pending',
+        })))
+        setTeacherDepartments(['All', ...(teacherResponse.departments || [])])
+        setCriteria((criteriaResponse.criteria || []).map((criterion) => ({
+          id: String(criterion.id),
+          label: criterion.label,
+        })))
+      } catch (error) {
+        setErrorMsg(error.message || 'Unable to load evaluation data.')
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadEvaluationData()
+  }, [])
 
   // Filtered teachers list
   const filteredTeachers = useMemo(() => {
@@ -70,28 +99,33 @@ export const StudentTeacherEvaluationPage = () => {
   }
 
   // Step 2 Submission
-  const handleSubmitEvaluation = (e) => {
+  const handleSubmitEvaluation = async (e) => {
     e.preventDefault()
     const unrated = evaluationCriteriaStep2.find((c) => !ratings[c.id])
     if (unrated) {
       setErrorMsg('Please select a rating for all criteria before submitting.')
       return
     }
-
-    // Mark teacher as completed and increment evaluation count
-    setTeachers((prev) =>
-      prev.map((t) =>
-        t.id === activeTeacher.id
-          ? {
-              ...t,
-              status: 'Completed',
-              currentEvaluations: t.currentEvaluations + 1,
-            }
-          : t
+    try {
+      await evaluationService.submit({
+        teacherId: Number(activeTeacher.id),
+        ratings: criteria.map((criterion) => ({
+          criterionId: Number(criterion.id),
+          rating: ratings[criterion.id],
+        })),
+        comment: comments.trim() || undefined,
+      })
+      setTeachers((prev) =>
+        prev.map((teacher) =>
+          teacher.id === activeTeacher.id
+            ? { ...teacher, status: 'Completed' }
+            : teacher
+        )
       )
-    )
-
-    setStep('success')
+      setStep('success')
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to submit evaluation.')
+    }
   }
 
   // Clear current step ratings

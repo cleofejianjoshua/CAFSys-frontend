@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Search,
@@ -16,6 +16,7 @@ import {
   sortOptions,
 } from './concernsSampleData'
 import './StudentConcernsPage.css'
+import concernService from '../../../services/concernService'
 
 export const StudentConcernsPage = () => {
   const navigate = useNavigate()
@@ -26,19 +27,58 @@ export const StudentConcernsPage = () => {
   const [selectedStatus, setSelectedStatus] = useState('All')
   const [selectedSort, setSelectedSort] = useState('most-voted')
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [errorMsg, setErrorMsg] = useState(null)
+
+  useEffect(() => {
+    const loadConcerns = async () => {
+      try {
+        setLoading(true)
+        const response = await concernService.list({ limit: 100 })
+        const mapped = (response.concerns || []).map((item) => ({
+          id: item.id,
+          title: item.title,
+          description: item.description,
+          category: item.category,
+          status: item.status === 'Pending'
+            ? 'Under Review'
+            : item.status === 'Ongoing'
+              ? 'In Progress'
+              : item.status,
+          voteCount: item.total_votes || 0,
+          userVoted: null,
+          reportCount: 0,
+          date: item.created_at,
+          officialResponse: null,
+        }))
+        setConcerns(mapped)
+        setErrorMsg(null)
+      } catch (error) {
+        setConcerns([])
+        setErrorMsg(error.message || 'Unable to load concerns.')
+      } finally {
+        setLoading(false)
+      }
+    }
+    loadConcerns()
+  }, [])
 
   // Add newly submitted feedback to the live list
   const handleFeedbackSubmitted = (newFeedback) => {
     const newConcern = {
-      id: Date.now(),
+      id: newFeedback.id,
       title: newFeedback.title,
       description: newFeedback.description,
       category: newFeedback.category,
-      status: 'Under Review',
-      voteCount: 1,
+      status: newFeedback.status === 'Ongoing'
+        ? 'In Progress'
+        : newFeedback.status === 'Pending' || !newFeedback.status
+          ? 'Under Review'
+          : newFeedback.status,
+      voteCount: 0,
       userVoted: 'up',
-      reportCount: 1,
-      date: new Date().toISOString().split('T')[0],
+      reportCount: 0,
+      date: newFeedback.created_at || new Date().toISOString(),
       officialResponse: null,
     }
     setConcerns((prev) => [newConcern, ...prev])

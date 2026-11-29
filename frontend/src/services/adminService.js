@@ -1,0 +1,38 @@
+import api from './api'
+
+export const adminService = {
+  async getDashboard(params = {}) {
+    const response = await api.get('/admin/dashboard', { params })
+    return response.data
+  },
+
+  async listConcerns(params = {}) {
+    const response = await api.get('/admin/concerns', { params })
+    return response.data
+  },
+
+  async getConcern(id) {
+    const response = await api.get(`/admin/concerns/${id}`)
+    return response.data
+  },
+
+  async respondToConcern(id, payload) {
+    const response = await api.post(`/admin/concerns/${id}/response`, payload)
+    return response.data
+  },
+
+  async listReports(params = {}) {
+    const response = await api.get('/admin/reports', { params })
+    return response.data
+  },
+
+  async exportReportsCsv(params = {}) {
+    const response = await api.get('/admin/reports/export-csv', {
+      params,
+      responseType: 'blob',
+    })
+    return response.data
+  },
+}
+
+export default adminService

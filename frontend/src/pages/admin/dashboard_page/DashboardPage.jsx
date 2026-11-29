@@ -1,21 +1,48 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './DashboardPage.css'
-import { dashboardFilters, dashboardStats, sampleConcerns } from './dashboardSampleData'
+import { dashboardFilters } from './dashboardSampleData'
+import adminService from '../../../services/adminService'
 
 const DashboardPage = () => {
   const [activeFilter, setActiveFilter] = useState('All')
+  const [stats, setStats] = useState([])
+  const [concerns, setConcerns] = useState([])
+  const [errorMsg, setErrorMsg] = useState(null)
 
-  const visible = sampleConcerns.filter(
+  useEffect(() => {
+    adminService.getDashboard({ limit: 10 }).then((data) => {
+      setStats([
+        { label: 'Total', count: data.stats.total, latest: 'View all concerns' },
+        { label: 'Pending', count: data.stats.pending, latest: 'Waiting for review' },
+        { label: 'Ongoing', count: data.stats.ongoing, latest: 'Currently in progress' },
+        { label: 'Resolved', count: data.stats.resolved, latest: 'Completed concerns' },
+      ])
+      setConcerns((data.recentConcerns || []).map((concern) => ({
+        id: concern.id,
+        status: concern.status,
+        title: concern.title,
+        category: concern.category,
+        reports: concern.report_count,
+        up: concern.upvotes,
+        down: concern.downvotes,
+        created: concern.created_at,
+        updated: concern.created_at,
+      })))
+    }).catch((error) => setErrorMsg(error.message || 'Unable to load dashboard.'))
+  }, [])
+
+  const visible = concerns.filter(
     (c) => activeFilter === 'All' || c.status === activeFilter
   )
 
   return (
     <section className="dashboard-page" aria-labelledby="admin-dashboard-title">
       <h1 id="admin-dashboard-title">Department Analytics Dashboard</h1>
+      {errorMsg && <p role="alert">{errorMsg}</p>}
 
       <div className="dashboard-stats-row">
-        {dashboardStats.map((s) => (
+        {stats.map((s) => (
           <div className="dashboard-stat-card" key={s.label}>
             <div className="dashboard-stat-top">
               <span>{s.label.toUpperCase()}</span>

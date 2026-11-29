@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './ReportsPage.css'
-import { sampleReports } from './reportsSampleData'
+import adminService from '../../../services/adminService'
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20]
 
@@ -41,20 +41,38 @@ const ReportsPage = () => {
   const [sort, setSort] = useState({ column: 'submittedAt', direction: 'desc' })
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(PAGE_SIZE_OPTIONS[0])
+  const [reports, setReports] = useState([])
+  const [errorMsg, setErrorMsg] = useState(null)
+
+  useEffect(() => {
+    adminService.listReports({ limit: 100 }).then((data) => {
+      setReports((data.reports || []).map((report) => ({
+        id: String(report.id),
+        title: report.title,
+        category: report.category,
+        status: report.status,
+        submittedAt: report.created_at?.slice(0, 10),
+        matchingReports: [],
+        matchingConcerns: [],
+        matched_reports: report.matched_reports,
+        total_votes: report.total_votes,
+      })))
+    }).catch((error) => setErrorMsg(error.message || 'Unable to load reports.'))
+  }, [])
 
   const categories = useMemo(
-    () => [...new Set(sampleReports.map((report) => report.category))].sort(),
-    []
+    () => [...new Set(reports.map((report) => report.category))].sort(),
+    [reports]
   )
   const statuses = useMemo(
-    () => [...new Set(sampleReports.map((report) => report.status))].sort(),
-    []
+    () => [...new Set(reports.map((report) => report.status))].sort(),
+    [reports]
   )
 
   const filteredReports = useMemo(() => {
     const query = search.trim().toLowerCase()
 
-    return sampleReports.filter((report) => {
+    return reports.filter((report) => {
       const searchableContent = [
         report.id,
         report.title,
@@ -73,7 +91,7 @@ const ReportsPage = () => {
         (!submittedDate || report.submittedAt === submittedDate)
       )
     })
-  }, [category, search, status, submittedDate])
+  }, [category, reports, search, status, submittedDate])
 
   const sortedReports = useMemo(() => {
     const direction = sort.direction === 'asc' ? 1 : -1
@@ -118,35 +136,26 @@ const ReportsPage = () => {
     }))
   }
 
-  const exportCsv = () => {
-    const headers = [
-      'Report ID',
-      'Title',
-      'Category',
-      'Status',
-      'Date Submitted',
-      'Matching Reports',
-      'Matching Concerns',
-    ]
-    const rows = sortedReports.map((report) => [
-      report.id,
-      report.title,
-      report.category,
-      report.status,
-      report.submittedAt,
-      report.matchingReports.join('; '),
-      report.matchingConcerns.join('; '),
-    ])
-    const csv = [headers, ...rows].map((row) => row.map(escapeCsvValue).join(',')).join('\r\n')
-    const file = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8;' })
-    const fileUrl = URL.createObjectURL(file)
+  const exportCsv = async () => {
+    try {
+      const blob = await adminService.exportReportsCsv({
+        search: search || undefined,
+        category: category || undefined,
+        status: status || undefined,
+        dateFrom: submittedDate || undefined,
+        dateTo: submittedDate || undefined,
+      })
+      const fileUrl = URL.createObjectURL(blob)
     const link = document.createElement('a')
-    link.href = fileUrl
-    link.download = `reports-${new Date().toISOString().slice(0, 10)}.csv`
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    window.setTimeout(() => URL.revokeObjectURL(fileUrl), 0)
+      link.href = fileUrl
+      link.download = `reports-${new Date().toISOString().slice(0, 10)}.csv`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(fileUrl), 0)
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to export reports.')
+    }
   }
 
   return (
@@ -154,7 +163,9 @@ const ReportsPage = () => {
       <header className="reports-page-header">
         <div>
           <h1 id="admin-reports-title">Reports Database</h1>
-          <p>Sample data preview. Backend integration is not connected yet.</p>
+          {errorMsg
+            ? <p role="alert">{errorMsg}</p>
+            : <p>Concerns and matched report totals from the CAFSys backend.</p>}
         </div>
         <button
           className="reports-export-button"

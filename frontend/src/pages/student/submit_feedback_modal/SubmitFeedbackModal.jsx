@@ -174,8 +174,8 @@ export const SubmitFeedbackModal = ({ isOpen, onClose, onFeedbackSubmitted }) =>
 
     if (!formData.description.trim()) {
       errors.description = 'Detailed explanation is required.'
-    } else if (wordCount < MIN_WORDS) {
-      errors.description = `Explanation must be at least ${MIN_WORDS} words (currently ${wordCount}).`
+    } else if (formData.description.trim().length < 20) {
+      errors.description = 'Explanation must be at least 20 characters.'
     } else if (wordCount > MAX_WORDS) {
       errors.description = `Explanation cannot exceed ${MAX_WORDS} words (currently ${wordCount}).`
     }
@@ -205,7 +205,7 @@ export const SubmitFeedbackModal = ({ isOpen, onClose, onFeedbackSubmitted }) =>
 
       setIsSuccess(true)
       if (onFeedbackSubmitted) {
-        onFeedbackSubmitted(response.data || formData)
+        onFeedbackSubmitted(response.concern || formData)
       }
     } catch (err) {
       const errorMsg =

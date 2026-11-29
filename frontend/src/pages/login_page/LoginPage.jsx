@@ -53,8 +53,8 @@ export const LoginPage = () => {
 
     if (!formData.password) {
       errors.password = 'Password is required.'
-    } else if (formData.password.length < 6) {
-      errors.password = 'Password must be at least 6 characters.'
+    } else if (formData.password.length < 8) {
+      errors.password = 'Password must be at least 8 characters.'
     }
 
     setFieldErrors(errors)
@@ -76,17 +76,13 @@ export const LoginPage = () => {
       const response = await authService.login({
         email: formData.email.trim(),
         password: formData.password,
-        role,
       })
 
-      // Update AuthContext state
-      const token = response.token || response.accessToken || 'demo-jwt-token'
-      const user = response.user || {
-        email: formData.email.trim(),
-        role: role === 'student' ? 'Student' : 'Faculty',
+      if (!response.token || !response.user) {
+        throw new Error('The login response did not include an authentication token.')
       }
 
-      login(token, user)
+      login(response.token, response.user)
 
       setAlert({
         type: 'success',
