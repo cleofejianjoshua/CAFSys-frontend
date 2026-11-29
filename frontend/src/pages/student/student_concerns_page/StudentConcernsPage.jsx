@@ -28,49 +28,35 @@ export const StudentConcernsPage = () => {
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState(null)
 
-  useEffect(() => {
-    const loadConcerns = async () => {
-      try {
-        setLoading(true)
-        const response = await concernService.list({ limit: 100 })
-        const mapped = (response.concerns || []).map((item) => ({
-          id: item.id,
-          title: item.title,
-          description: item.description,
-          category: item.category,
-          status: statusLabel(item.status),
-          voteCount: item.total_votes,
-          reportCount: item.report_count,
-          date: item.created_at,
-          officialResponse: item.official_response,
-        }))
-        setConcerns(mapped)
-        setErrorMsg(null)
-      } catch (error) {
-        setConcerns([])
-        setErrorMsg(error.message || 'Unable to load concerns.')
-      } finally {
-        setLoading(false)
-      }
+  const loadConcerns = async () => {
+    try {
+      setLoading(true)
+      const response = await concernService.list({ limit: 100 })
+      const mapped = (response.concerns || []).map((item) => ({
+        id: item.id,
+        title: item.title,
+        description: item.description,
+        category: item.category,
+        status: statusLabel(item.status),
+        voteCount: item.total_votes,
+        reportCount: item.report_count,
+        date: item.created_at,
+        officialResponse: item.official_response,
+      }))
+      setConcerns(mapped)
+      setErrorMsg(null)
+    } catch (error) {
+      setConcerns([])
+      setErrorMsg(error.message || 'Unable to load concerns.')
+    } finally {
+      setLoading(false)
     }
-    loadConcerns()
-  }, [])
-
-  // Add newly submitted feedback to the live list
-  const handleFeedbackSubmitted = (newFeedback) => {
-    const newConcern = {
-      id: newFeedback.id,
-      title: newFeedback.title,
-      description: newFeedback.description,
-      category: newFeedback.category,
-      status: statusLabel(newFeedback.status),
-      voteCount: newFeedback.total_votes,
-      reportCount: newFeedback.report_count,
-      date: newFeedback.created_at || new Date().toISOString(),
-      officialResponse: newFeedback.official_response,
-    }
-    setConcerns((prev) => [newConcern, ...prev])
   }
+
+  useEffect(() => { loadConcerns() }, [])
+
+  // A submitted report is not a public concern until an administrator promotes it.
+  const handleFeedbackSubmitted = () => loadConcerns()
 
   // Filter & Sort Logic
   const filteredConcerns = useMemo(() => {
@@ -149,7 +135,7 @@ export const StudentConcernsPage = () => {
               onClick={() => setIsFeedbackModalOpen(true)}
             >
               <PlusCircle size={17} />
-              <span>Submit Feedback</span>
+              <span>Submit Report</span>
             </button>
           </div>
         </header>

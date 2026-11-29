@@ -60,7 +60,7 @@ const HomePage = () => {
               className="btn btn-primary home-hero-cta"
               onClick={() => setIsFeedbackModalOpen(true)}
             >
-              Submit Feedback
+              Submit Report
             </button>
           </div>
         </div>

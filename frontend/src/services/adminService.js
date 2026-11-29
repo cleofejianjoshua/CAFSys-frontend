@@ -26,6 +26,11 @@ export const adminService = {
     return response.data
   },
 
+  async createConcern(payload) {
+    const response = await api.post('/admin/concerns', payload)
+    return response.data
+  },
+
   async exportReportsCsv(params = {}) {
     const response = await api.get('/admin/reports/export-csv', {
       params,

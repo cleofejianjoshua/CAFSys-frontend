@@ -25,7 +25,12 @@ const ConcernsPage = () => {
     }
   }
 
-  useEffect(() => { loadConcerns() }, [])
+  useEffect(() => {
+    loadConcerns()
+    const handleConcernsUpdated = () => loadConcerns()
+    window.addEventListener('admin-concerns-updated', handleConcernsUpdated)
+    return () => window.removeEventListener('admin-concerns-updated', handleConcernsUpdated)
+  }, [])
 
   const openConcern = async (id) => {
     try {

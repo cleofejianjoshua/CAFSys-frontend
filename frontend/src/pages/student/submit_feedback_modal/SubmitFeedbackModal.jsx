@@ -205,7 +205,7 @@ export const SubmitFeedbackModal = ({ isOpen, onClose, onFeedbackSubmitted }) =>
 
       setIsSuccess(true)
       if (onFeedbackSubmitted) {
-        onFeedbackSubmitted(response.concern || formData)
+        onFeedbackSubmitted(response.report)
       }
     } catch (err) {
       const errorMsg =
@@ -252,7 +252,7 @@ export const SubmitFeedbackModal = ({ isOpen, onClose, onFeedbackSubmitted }) =>
             className="feedback-modal-logo"
           />
           <h2 id="feedback-modal-title" className="feedback-modal-title">
-            Submit Confidential Feedback
+            Submit Report
           </h2>
         </header>
 
@@ -260,7 +260,7 @@ export const SubmitFeedbackModal = ({ isOpen, onClose, onFeedbackSubmitted }) =>
         {isSuccess ? (
           <div className="feedback-success-card">
             <CheckCircle2 size={54} className="feedback-success-icon" />
-            <h3 className="feedback-success-title">Feedback Submitted!</h3>
+            <h3 className="feedback-success-title">Report Submitted!</h3>
             <p className="feedback-success-desc">
               Thank you! Your feedback has been sent to the CCS Department.
               It is confidential and linked to your authenticated student account.
@@ -494,7 +494,7 @@ export const SubmitFeedbackModal = ({ isOpen, onClose, onFeedbackSubmitted }) =>
                 style={{ width: '100%', marginTop: '0.5rem', padding: '0.75rem' }}
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
+                {isSubmitting ? 'Submitting...' : 'Submit Report'}
               </button>
             </form>
           </>
