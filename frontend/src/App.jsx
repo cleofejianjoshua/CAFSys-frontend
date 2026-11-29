@@ -25,6 +25,8 @@ export function App() {
         <Routes>
           <Route path="/admin/*" element={<AdminPage />} />
           <Route path="/student/*" element={<StudentPage />} />
+          {/* Keep the old/direct reports URL working. */}
+          <Route path="/reports" element={<Navigate to="/admin/reports" replace />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/" element={<LoginPage />} />
@@ -45,6 +47,10 @@ export function App() {
         <Route
           path="/student/*"
           element={isStudent ? <StudentPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/reports"
+          element={isAdmin ? <Navigate to="/admin/reports" replace /> : <Navigate to="/login" replace />}
         />
         <Route
           path="/"
