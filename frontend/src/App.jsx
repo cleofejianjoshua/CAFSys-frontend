@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './hooks/useAuth'
 import AdminPage from './pages/admin/AdminPage'
-import StudentPage from './pages/Student/StudentPage'
+import StudentPage from './pages/student/StudentPage'
 import LoginPage from './pages/login_page/LoginPage'
 import RegisterPage from './pages/register_page/RegisterPage'
 
