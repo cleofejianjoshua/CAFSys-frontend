@@ -1,4 +1,124 @@
-/* Shared empty page base style */
-.student-page {
-  padding: 2rem 1.25rem;
+.home-page-wrapper {
+  flex: 1;
+  min-height: calc(100vh - 65px);
+  background-color: #f2f2f2;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.home-page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+/* Hero Card */
+.home-hero-card {
+  background-color: var(--bg-card);
+  border: 1.5px solid #9aa8dc;
+  border-radius: var(--radius-md);
+  padding: 2.5rem 2.75rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.home-hero-content {
+  max-width: 600px;
+}
+
+.home-hero-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.9rem;
+  letter-spacing: -0.02em;
+}
+
+.home-hero-description {
+  font-size: 1rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 1.75rem;
+}
+
+.home-hero-cta {
+  padding: 0.75rem 1.75rem;
+  font-size: 0.95rem;
+}
+
+/* Feature Tiles Grid */
+.home-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.home-feature-tile {
+  background-color: var(--bg-card);
+  border: 1.5px solid #9aa8dc;
+  border-radius: var(--radius-md);
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.home-feature-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--primary-color);
+}
+
+.home-tile-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background-color: var(--primary-light);
+  color: var(--primary-color);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.1rem;
+}
+
+.home-tile-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 0.6rem;
+}
+
+.home-tile-description {
+  font-size: 0.925rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 1.25rem;
+  flex: 1;
+}
+
+.home-tile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.925rem;
+  font-weight: 600;
+  color: var(--primary-color);
+  text-decoration: none;
+  margin-top: auto;
+}
+
+.home-tile-link:hover {
+  color: var(--primary-hover);
+  text-decoration: underline;
+}
+
+@media (max-width: 960px) {
+  .home-tiles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-hero-card {
+    padding: 2rem 1.5rem;
+  }
 }
