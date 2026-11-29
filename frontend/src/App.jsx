@@ -5,9 +5,9 @@ import StudentPage from './pages/student/StudentPage'
 import LoginPage from './pages/login_page/LoginPage'
 import RegisterPage from './pages/register_page/RegisterPage'
 
-// Set to true to enforce login and role protection.
-// Set to false for development testing to freely access all pages.
-export const ENABLE_AUTH_GUARD = true
+// Vite sets PROD to false for `npm run dev` and true for production builds.
+// This keeps local development freely accessible while enforcing auth in production.
+export const ENABLE_AUTH_GUARD = import.meta.env.PROD
 
 export function App() {
   const { user, loading } = useAuth()
