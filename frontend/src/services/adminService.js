@@ -22,7 +22,10 @@ export const adminService = {
   },
 
   async listReports(params = {}) {
-    const response = await api.get('/admin/reports', { params })
+    const cleanParams = Object.fromEntries(
+      Object.entries(params).filter(([, value]) => value !== '' && value != null)
+    )
+    const response = await api.get('/admin/reports', { params: cleanParams })
     return response.data
   },
 
