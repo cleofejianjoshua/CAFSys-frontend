@@ -252,7 +252,7 @@ export const SubmitFeedbackModal = ({ isOpen, onClose, onFeedbackSubmitted }) =>
             className="feedback-modal-logo"
           />
           <h2 id="feedback-modal-title" className="feedback-modal-title">
-            Submit an Anonymous Feedback
+            Submit Confidential Feedback
           </h2>
         </header>
 
@@ -262,8 +262,8 @@ export const SubmitFeedbackModal = ({ isOpen, onClose, onFeedbackSubmitted }) =>
             <CheckCircle2 size={54} className="feedback-success-icon" />
             <h3 className="feedback-success-title">Feedback Submitted!</h3>
             <p className="feedback-success-desc">
-              Thank you! Your feedback has been sent anonymously to the CCS
-              Department. Your identity remains 100% confidential and protected.
+              Thank you! Your feedback has been sent to the CCS Department.
+              It is confidential and linked to your authenticated student account.
             </p>
             <button
               type="button"
@@ -494,7 +494,7 @@ export const SubmitFeedbackModal = ({ isOpen, onClose, onFeedbackSubmitted }) =>
                 style={{ width: '100%', marginTop: '0.5rem', padding: '0.75rem' }}
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Submitting Anonymously...' : 'Submit Anonymously'}
+                {isSubmitting ? 'Submitting...' : 'Submit Feedback'}
               </button>
             </form>
           </>

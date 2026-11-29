@@ -2,26 +2,24 @@ import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   Search,
-  ChevronUp,
-  ChevronDown,
   MessageSquare,
   ShieldCheck,
   PlusCircle,
 } from 'lucide-react'
 import SubmitFeedbackModal from '../submit_feedback_modal/SubmitFeedbackModal'
 import {
-  sampleConcerns,
   concernCategories,
   concernStatuses,
   sortOptions,
 } from './concernsSampleData'
 import './StudentConcernsPage.css'
 import concernService from '../../../services/concernService'
+import { statusLabel } from '../../../utils/status'
 
 export const StudentConcernsPage = () => {
   const navigate = useNavigate()
   // State for controls
-  const [concerns, setConcerns] = useState(sampleConcerns)
+  const [concerns, setConcerns] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [selectedStatus, setSelectedStatus] = useState('All')
@@ -40,16 +38,11 @@ export const StudentConcernsPage = () => {
           title: item.title,
           description: item.description,
           category: item.category,
-          status: item.status === 'Pending'
-            ? 'Under Review'
-            : item.status === 'Ongoing'
-              ? 'In Progress'
-              : item.status,
-          voteCount: item.total_votes || 0,
-          userVoted: null,
-          reportCount: 0,
+          status: statusLabel(item.status),
+          voteCount: item.total_votes,
+          reportCount: item.report_count,
           date: item.created_at,
-          officialResponse: null,
+          officialResponse: item.official_response,
         }))
         setConcerns(mapped)
         setErrorMsg(null)
@@ -70,66 +63,13 @@ export const StudentConcernsPage = () => {
       title: newFeedback.title,
       description: newFeedback.description,
       category: newFeedback.category,
-      status: newFeedback.status === 'Ongoing'
-        ? 'In Progress'
-        : newFeedback.status === 'Pending' || !newFeedback.status
-          ? 'Under Review'
-          : newFeedback.status,
-      voteCount: 0,
-      userVoted: 'up',
-      reportCount: 0,
+      status: statusLabel(newFeedback.status),
+      voteCount: newFeedback.total_votes,
+      reportCount: newFeedback.report_count,
       date: newFeedback.created_at || new Date().toISOString(),
-      officialResponse: null,
+      officialResponse: newFeedback.official_response,
     }
     setConcerns((prev) => [newConcern, ...prev])
-  }
-
-  // Handle interactive upvoting & downvoting
-  const handleVote = (id, type) => {
-    setConcerns((prev) =>
-      prev.map((item) => {
-        if (item.id !== id) return item
-
-        let newVoteCount = item.voteCount
-        let newUserVoted = item.userVoted
-
-        if (type === 'up') {
-          if (item.userVoted === 'up') {
-            // Undo upvote
-            newVoteCount -= 1
-            newUserVoted = null
-          } else if (item.userVoted === 'down') {
-            // Switch from down to up (+2)
-            newVoteCount += 2
-            newUserVoted = 'up'
-          } else {
-            // New upvote
-            newVoteCount += 1
-            newUserVoted = 'up'
-          }
-        } else if (type === 'down') {
-          if (item.userVoted === 'down') {
-            // Undo downvote
-            newVoteCount += 1
-            newUserVoted = null
-          } else if (item.userVoted === 'up') {
-            // Switch from up to down (-2)
-            newVoteCount -= 2
-            newUserVoted = 'down'
-          } else {
-            // New downvote
-            newVoteCount -= 1
-            newUserVoted = 'down'
-          }
-        }
-
-        return {
-          ...item,
-          voteCount: newVoteCount,
-          userVoted: newUserVoted,
-        }
-      })
-    )
   }
 
   // Filter & Sort Logic
@@ -165,9 +105,9 @@ export const StudentConcernsPage = () => {
   // Helper for status badge styling class
   const getStatusClass = (status) => {
     switch (status.toLowerCase()) {
-      case 'in progress':
+      case 'ongoing':
         return 'in-progress'
-      case 'under review':
+      case 'pending':
         return 'under-review'
       case 'resolved':
         return 'resolved'
@@ -184,7 +124,7 @@ export const StudentConcernsPage = () => {
           <div className="concerns-title-area">
             <h1 className="concerns-main-title">Student Concern Board</h1>
             <p className="concerns-subtitle">
-              Browse, upvote, and track concerns submitted by fellow students.
+              Browse and track concerns submitted by fellow students.
             </p>
           </div>
 
@@ -302,36 +242,9 @@ export const StudentConcernsPage = () => {
               >
                 {/* Header: Vertical Vote Widget + Title */}
                 <div className="concern-card-header">
-                  <div className="vote-widget" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      className={`vote-btn ${
-                        concern.userVoted === 'up' ? 'active-up' : ''
-                      }`}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleVote(concern.id, 'up')
-                      }}
-                      aria-label="Upvote concern"
-                      title="Upvote"
-                    >
-                      <ChevronUp size={18} />
-                    </button>
-                    <span className="vote-count">{concern.voteCount}</span>
-                    <button
-                      type="button"
-                      className={`vote-btn ${
-                        concern.userVoted === 'down' ? 'active-down' : ''
-                      }`}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleVote(concern.id, 'down')
-                      }}
-                      aria-label="Downvote concern"
-                      title="Downvote"
-                    >
-                      <ChevronDown size={18} />
-                    </button>
+                  <div className="vote-widget" aria-label="Voting unavailable">
+                    <span className="vote-count">{concern.voteCount ?? '—'}</span>
+                    <small>Voting unavailable</small>
                   </div>
 
                   <h2 className="concern-card-title">{concern.title}</h2>
@@ -343,7 +256,7 @@ export const StudentConcernsPage = () => {
                 {/* Metadata Badges: Report Count, Status, Category */}
                 <div className="concern-badges-row">
                   <span className="badge-report-count">
-                    {concern.reportCount} students reported
+                    {concern.reportCount ?? '—'} students reported
                   </span>
 
                   <span

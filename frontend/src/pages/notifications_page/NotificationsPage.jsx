@@ -16,7 +16,8 @@ import './NotificationsPage.css'
 const tabs = ['All', 'Unread', 'Updates']
 
 const statusIcons = {
-  'Under Review': RefreshCw,
+  Pending: RefreshCw,
+  Ongoing: RefreshCw,
   Announcement: Megaphone,
   Reminder: Bell,
   Resolved: Check,
@@ -28,18 +29,18 @@ const statusIcons = {
 }
 
 export const NotificationsPage = ({ role }) => {
-  const { notifications, markAsRead, markAllAsRead } = useNotifications(role)
+  const { notifications, loading, errorMsg, markAsRead, markAllAsRead } = useNotifications(role)
   const [activeTab, setActiveTab] = useState('All')
   const description =
     role === 'admin'
-      ? 'Stay on top of student concerns, reports, and evaluation activity.'
+      ? 'Admin notifications are unavailable until the backend contract is documented.'
       : 'Stay up to date with your concerns and campus activity.'
 
   const filteredNotifications = useMemo(
     () =>
       notifications.filter((notification) => {
-        if (activeTab === 'Unread') return notification.unread
-        if (activeTab === 'Updates') return notification.category === 'update'
+        if (activeTab === 'Unread') return !notification.is_read
+        if (activeTab === 'Updates') return notification.type === 'status_update'
         return true
       }),
     [activeTab, notifications]
@@ -56,12 +57,14 @@ export const NotificationsPage = ({ role }) => {
           type="button"
           className="notifications-mark-all"
           onClick={markAllAsRead}
-          disabled={!notifications.some((notification) => notification.unread)}
+          disabled={!notifications.some((notification) => !notification.is_read)}
         >
           <CheckCheck size={17} aria-hidden="true" />
           Mark all as read
         </button>
       </header>
+      {errorMsg && <p role="alert">{errorMsg}</p>}
+      {loading && <p>Loading notifications...</p>}
 
       <div className="notifications-tabs" role="tablist" aria-label="Filter notifications">
         {tabs.map((tab) => (
@@ -98,30 +101,28 @@ export const NotificationsPage = ({ role }) => {
           </div>
         ) : (
           filteredNotifications.map((notification) => {
-            const StatusIcon = statusIcons[notification.status] || Info
+            const StatusIcon = statusIcons[notification.type] || Info
             return (
               <button
                 key={notification.id}
                 type="button"
-                className={`notification-item${notification.unread ? ' unread' : ''}`}
+                className={`notification-item${!notification.is_read ? ' unread' : ''}`}
                 onClick={() => markAsRead(notification.id)}
-                aria-label={`${notification.unread ? 'Unread: ' : ''}${notification.title}. ${
-                  notification.preview
-                } ${notification.timestamp}`}
+                aria-label={`${!notification.is_read ? 'Unread: ' : ''}${notification.message}. ${notification.created_at}`}
               >
-                <span className={`notification-status-icon status-${notification.status.toLowerCase().replaceAll(' ', '-')}`}>
+                <span className={`notification-status-icon status-${String(notification.type).toLowerCase().replaceAll(' ', '-')}`}>
                   <StatusIcon size={19} aria-hidden="true" />
                 </span>
                 <span className="notification-content">
-                  <span className="notification-title">{notification.title}</span>
-                  <span className="notification-preview">{notification.preview}</span>
+                  <span className="notification-title">{notification.message}</span>
+                  <span className="notification-preview">{notification.type}</span>
                   <span className="notification-meta">
-                    <span className="notification-status">{notification.status}</span>
+                    <span className="notification-status">{notification.type}</span>
                     <span aria-hidden="true">·</span>
-                    <time>{notification.timestamp}</time>
+                    <time>{notification.created_at}</time>
                   </span>
                 </span>
-                {notification.unread && (
+                {!notification.is_read && (
                   <span className="notification-unread-dot" aria-label="Unread" />
                 )}
               </button>

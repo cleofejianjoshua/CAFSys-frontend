@@ -5,6 +5,26 @@ export const concernService = {
     const response = await api.get('/concerns', { params })
     return response.data
   },
+
+  async get(id) {
+    const response = await api.get(`/concerns/${id}`)
+    return response.data
+  },
+
+  async vote(id, vote) {
+    const response = await api.put(`/concerns/${id}/vote`, { vote })
+    return response.data
+  },
+
+  async getVote(id) {
+    const response = await api.get(`/concerns/${id}/vote`)
+    return response.data
+  },
+
+  async removeVote(id) {
+    const response = await api.delete(`/concerns/${id}/vote`)
+    return response.data
+  },
 }
 
 export default concernService

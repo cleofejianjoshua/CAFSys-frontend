@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './DashboardPage.css'
-import { dashboardFilters } from './dashboardSampleData'
 import adminService from '../../../services/adminService'
+import { statusLabel } from '../../../utils/status'
 
 const DashboardPage = () => {
   const [activeFilter, setActiveFilter] = useState('All')
@@ -17,17 +17,18 @@ const DashboardPage = () => {
         { label: 'Pending', count: data.stats.pending, latest: 'Waiting for review' },
         { label: 'Ongoing', count: data.stats.ongoing, latest: 'Currently in progress' },
         { label: 'Resolved', count: data.stats.resolved, latest: 'Completed concerns' },
+        { label: 'Overdue', count: data.stats.overdue, latest: 'Overdue concerns' },
       ])
       setConcerns((data.recentConcerns || []).map((concern) => ({
         id: concern.id,
         status: concern.status,
         title: concern.title,
         category: concern.category,
+        totalVotes: concern.total_votes,
         reports: concern.report_count,
         up: concern.upvotes,
         down: concern.downvotes,
         created: concern.created_at,
-        updated: concern.created_at,
       })))
     }).catch((error) => setErrorMsg(error.message || 'Unable to load dashboard.'))
   }, [])
@@ -61,7 +62,7 @@ const DashboardPage = () => {
       <div className="dashboard-recent-header">
         <h2>Recent Concerns</h2>
         <div className="dashboard-filters">
-          {dashboardFilters.map((f) => (
+          {['All', 'Pending', 'Ongoing', 'Resolved', 'Overdue'].map((f) => (
             <button
               key={f}
               type="button"
@@ -86,27 +87,25 @@ const DashboardPage = () => {
               <th># OF REPORTS</th>
               <th>UPVOTE - DOWNVOTE</th>
               <th>DATE CREATED</th>
-              <th>LAST UPDATED</th>
             </tr>
           </thead>
           <tbody>
             {visible.map((c) => (
               <tr key={c.id}>
                 <td>{c.id}</td>
-                <td>{c.status.toUpperCase()}</td>
+                <td>{statusLabel(c.status)}</td>
                 <td className="dashboard-left">
                   <Link to="/admin/concerns">{c.title}</Link>
                 </td>
                 <td>{c.category}</td>
                 <td>{c.reports}</td>
-                <td>{c.up} - {c.down}</td>
+                <td>{c.totalVotes ?? '—'} ({c.up ?? '—'} - {c.down ?? '—'})</td>
                 <td>{c.created}</td>
-                <td>{c.updated}</td>
               </tr>
             ))}
             {visible.length === 0 && (
               <tr>
-                <td colSpan="8" className="dashboard-empty">
+                <td colSpan="7" className="dashboard-empty">
                   No concerns in this category yet.
                 </td>
               </tr>

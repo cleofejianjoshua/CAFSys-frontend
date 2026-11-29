@@ -48,9 +48,7 @@ export const RegisterPage = () => {
     const errors = {}
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-    if (!formData.studentId.trim()) {
-      errors.studentId = 'Student ID is required.'
-    }
+    if (!formData.studentId.trim()) errors.studentId = 'Student ID is required.'
 
     if (!formData.email.trim()) {
       errors.email = 'Institution / CCS email is required.'
@@ -58,13 +56,8 @@ export const RegisterPage = () => {
       errors.email = 'Please enter a valid institution email address.'
     }
 
-    if (!formData.program.trim()) {
-      errors.program = 'Academic program is required.'
-    }
-
-    if (!formData.yearLevel.trim()) {
-      errors.yearLevel = 'Year level is required.'
-    }
+    if (!formData.program.trim()) errors.program = 'Academic program is required.'
+    if (!formData.yearLevel) errors.yearLevel = 'Year level is required.'
 
     if (!formData.password) {
       errors.password = 'Password is required.'
@@ -89,7 +82,10 @@ export const RegisterPage = () => {
 
     try {
       await authService.register({
+        studentId: formData.studentId.trim(),
         email: formData.email.trim(),
+        program: formData.program.trim(),
+        yearLevel: Number(formData.yearLevel),
         password: formData.password,
       })
 
@@ -158,36 +154,13 @@ export const RegisterPage = () => {
 
         {/* Registration Form */}
         <form onSubmit={handleSubmit} className="auth-form" noValidate>
-          {/* Student ID */}
+          {/* Institution Email */}
           <div className="form-group">
-            <label htmlFor="register-studentId" className="form-label">
-              Student ID
-            </label>
-            <div className="input-wrapper">
-              <input
-                id="register-studentId"
-                name="studentId"
-                type="text"
-                placeholder="e.g. 2023-01234"
-                value={formData.studentId}
-                onChange={handleChange}
-                className={`auth-input ${fieldErrors.studentId ? 'has-error' : ''}`}
-                disabled={isSubmitting}
-                aria-invalid={Boolean(fieldErrors.studentId)}
-                aria-describedby={
-                  fieldErrors.studentId ? 'register-studentId-error' : undefined
-                }
-              />
-            </div>
-            {fieldErrors.studentId && (
-              <span id="register-studentId-error" className="field-error-message">
-                <AlertCircle size={13} />
-                {fieldErrors.studentId}
-              </span>
-            )}
+            <label htmlFor="register-studentId" className="form-label">Student ID</label>
+            <input id="register-studentId" name="studentId" type="text" value={formData.studentId} onChange={handleChange} className={`auth-input ${fieldErrors.studentId ? 'has-error' : ''}`} disabled={isSubmitting} />
+            {fieldErrors.studentId && <span className="field-error-message"><AlertCircle size={13} />{fieldErrors.studentId}</span>}
           </div>
 
-          {/* Institution Email */}
           <div className="form-group">
             <label htmlFor="register-email" className="form-label">
               Institution Email
@@ -215,72 +188,9 @@ export const RegisterPage = () => {
             )}
           </div>
 
-          {/* 2-Column Row: Academic Program & Year Level */}
           <div className="form-row-2col">
-            {/* Academic Program */}
-            <div className="form-group">
-              <label htmlFor="register-program" className="form-label">
-                Academic Program
-              </label>
-              <div className="input-wrapper">
-                <select
-                  id="register-program"
-                  name="program"
-                  value={formData.program}
-                  onChange={handleChange}
-                  className={`auth-select ${fieldErrors.program ? 'has-error' : ''}`}
-                  disabled={isSubmitting}
-                  aria-invalid={Boolean(fieldErrors.program)}
-                  aria-describedby={
-                    fieldErrors.program ? 'register-program-error' : undefined
-                  }
-                >
-                  <option value="">Select program</option>
-                  <option value="BSCS">BSCS</option>
-                  <option value="BSIT">BSIT</option>
-                  <option value="BSIS">BSIS</option>
-                </select>
-              </div>
-              {fieldErrors.program && (
-                <span id="register-program-error" className="field-error-message">
-                  <AlertCircle size={13} />
-                  {fieldErrors.program}
-                </span>
-              )}
-            </div>
-
-            {/* Year Level */}
-            <div className="form-group">
-              <label htmlFor="register-yearLevel" className="form-label">
-                Year Level
-              </label>
-              <div className="input-wrapper">
-                <select
-                  id="register-yearLevel"
-                  name="yearLevel"
-                  value={formData.yearLevel}
-                  onChange={handleChange}
-                  className={`auth-select ${fieldErrors.yearLevel ? 'has-error' : ''}`}
-                  disabled={isSubmitting}
-                  aria-invalid={Boolean(fieldErrors.yearLevel)}
-                  aria-describedby={
-                    fieldErrors.yearLevel ? 'register-yearLevel-error' : undefined
-                  }
-                >
-                  <option value="">Select year</option>
-                  <option value="1st Year">1st Year</option>
-                  <option value="2nd Year">2nd Year</option>
-                  <option value="3rd Year">3rd Year</option>
-                  <option value="4th Year">4th Year</option>
-                </select>
-              </div>
-              {fieldErrors.yearLevel && (
-                <span id="register-yearLevel-error" className="field-error-message">
-                  <AlertCircle size={13} />
-                  {fieldErrors.yearLevel}
-                </span>
-              )}
-            </div>
+            <div className="form-group"><label htmlFor="register-program" className="form-label">Academic Program</label><select id="register-program" name="program" value={formData.program} onChange={handleChange} className={`auth-select ${fieldErrors.program ? 'has-error' : ''}`} disabled={isSubmitting}><option value="">Select program</option><option value="BSCS">BSCS</option><option value="BSIT">BSIT</option><option value="BSIS">BSIS</option></select>{fieldErrors.program && <span className="field-error-message"><AlertCircle size={13} />{fieldErrors.program}</span>}</div>
+            <div className="form-group"><label htmlFor="register-yearLevel" className="form-label">Year Level</label><select id="register-yearLevel" name="yearLevel" value={formData.yearLevel} onChange={handleChange} className={`auth-select ${fieldErrors.yearLevel ? 'has-error' : ''}`} disabled={isSubmitting}><option value="">Select year</option><option value="1">1st Year</option><option value="2">2nd Year</option><option value="3">3rd Year</option><option value="4">4th Year</option></select>{fieldErrors.yearLevel && <span className="field-error-message"><AlertCircle size={13} />{fieldErrors.yearLevel}</span>}</div>
           </div>
 
           {/* Password */}
@@ -349,7 +259,7 @@ export const RegisterPage = () => {
 
         {/* Confidentiality Notice */}
         <div className="confidentiality-notice">
-          Your responses are anonymous and will be kept confidential.
+          Feedback is confidential and submitted by your authenticated student account.
         </div>
       </div>
     </div>

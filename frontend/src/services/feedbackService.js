@@ -2,7 +2,7 @@ import api from './api'
 
 /**
  * Feedback API Service
- * Handles anonymous student feedback submissions and retrievals
+ * Handles authenticated student feedback submissions.
  */
 export const feedbackService = {
   async submitFeedback(data) {

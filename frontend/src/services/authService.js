@@ -22,7 +22,7 @@ export const authService = {
 
   /**
    * Register a new student account
-   * @param {Object} userData - { studentId, email, program, yearLevel, password }
+   * @param {Object} userData - { email, password, studentId, program, yearLevel }
    * @returns {Promise<{ message: string, user?: Object }>}
    */
   async register(userData) {

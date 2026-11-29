@@ -146,7 +146,7 @@ export const LoginPage = () => {
           </h1>
           <p className="auth-subtitle">
             {role === 'student'
-              ? 'Sign in with your ADNU email to submit anonymous feedback.'
+              ? 'Sign in with your ADNU email to submit confidential feedback.'
               : 'Sign in with your ADNU faculty email to review feedback.'}
           </p>
         </div>

@@ -300,7 +300,7 @@ export const sampleConcerns = [
 
 export const concernCategories = ['All', 'Facilities', 'Academic', 'Campus', 'Faculty']
 
-export const concernStatuses = ['All', 'In Progress', 'Under Review', 'Resolved']
+export const concernStatuses = ['All', 'Pending', 'Ongoing', 'Resolved', 'Overdue']
 
 export const sortOptions = [
   { value: 'most-voted', label: 'Most Upvoted' },

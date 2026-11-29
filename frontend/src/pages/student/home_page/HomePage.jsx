@@ -14,7 +14,7 @@ const FEATURE_TILES = [
     id: 'concerns',
     title: 'Track Concerns & Replies',
     description:
-      'Monitor the status of your submitted concerns, from Under Review to Resolved, and read official responses from the College of Computer Studies.',
+      'Monitor the status of your submitted concerns, from Pending to Resolved, and read official responses from the College of Computer Studies.',
     linkLabel: 'View Concerns',
     to: '/student/concerns',
     Icon: MessageSquareText,
@@ -32,7 +32,7 @@ const FEATURE_TILES = [
     id: 'confidential',
     title: 'Confidential & Secure',
     description:
-      'Your voice matters. Submit academic, facility, or faculty feedback in a safe, student-first space and get notified on every update.',
+      'Your voice matters. Submit confidential feedback from your authenticated student account and get notified on every update.',
     linkLabel: 'View Notifications',
     to: '/student/notifications',
     Icon: ShieldCheck,

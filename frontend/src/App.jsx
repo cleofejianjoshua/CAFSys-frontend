@@ -7,7 +7,7 @@ import RegisterPage from './pages/register_page/RegisterPage'
 
 // Set to true to enforce login and role protection.
 // Set to false for development testing to freely access all pages.
-export const ENABLE_AUTH_GUARD = false
+export const ENABLE_AUTH_GUARD = true
 
 export function App() {
   const { user, loading } = useAuth()
