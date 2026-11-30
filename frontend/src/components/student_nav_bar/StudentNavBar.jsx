@@ -4,7 +4,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { ENABLE_AUTH_GUARD } from '../../App'
 import NotificationNavLink from '../notifications_nav_link/NotificationNavLink'
 import NavbarAccount from '../navbar_account/NavbarAccount'
-import cafsysLogoImg from '../../assets/cafsys-logo.png'
+import cafsysLogoImg from '../../assets/cafsys-navbar-logo.png'
 import '../PortalNavbar.css'
 
 export const studentLinks = [
