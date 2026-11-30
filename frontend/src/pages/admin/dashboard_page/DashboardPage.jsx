@@ -40,6 +40,7 @@ const DashboardPage = () => {
   return (
     <section className="dashboard-page" aria-labelledby="admin-dashboard-title">
       <h1 id="admin-dashboard-title">Department Analytics Dashboard</h1>
+      <p className="dashboard-page-subtitle">Overview of student concerns and department activity.</p>
       {errorMsg && <p role="alert">{errorMsg}</p>}
 
       <div className="dashboard-stats-row">

@@ -3,10 +3,20 @@
    ========================================================= */
 
 :root {
-  /* Brand & Theme Colors (Inspired by CCS CAFSys palette) */
-  --primary-color: #3b50a2;
-  --primary-hover: #2f4084;
-  --primary-light: #ebf0ff;
+  /* CAFSys brand palette */
+  --color-primary: #37489c;
+  --color-accent: #ffffff;
+  --color-bg-page: #f3f3f3;
+  --color-text-body: #1e1e1e;
+  --color-primary-hover: #2c3a7d;
+  --color-primary-soft: #eceef7;
+  --color-text-muted: #6b6b6b;
+  --color-border-neutral: #d0d0d0;
+  --color-on-primary: var(--color-accent);
+
+  --primary-color: var(--color-primary);
+  --primary-hover: var(--color-primary-hover);
+  --primary-light: var(--color-primary-soft);
   --primary-dark: #24336a;
 
   --secondary-color: #4f46e5;
@@ -20,8 +30,8 @@
   --border-focus: #3b50a2;
 
   /* Text Colors */
-  --text-main: #1e293b;
-  --text-muted: #64748b;
+  --text-main: var(--color-text-body);
+  --text-muted: var(--color-text-muted);
   --text-light: #94a3b8;
   --text-white: #ffffff;
 
@@ -32,7 +42,7 @@
   --status-info: #0284c7;
 
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Spacing & Sizing */

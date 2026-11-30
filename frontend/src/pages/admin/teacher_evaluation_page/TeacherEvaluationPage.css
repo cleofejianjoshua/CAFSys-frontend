@@ -2,9 +2,9 @@
   flex: 1;
   min-height: calc(100vh - 72px);
   padding: 52px 32px 48px;
-  background: #f2f2f2;
-  color: #37489c;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--color-bg-page);
+  color: var(--color-text-body);
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 .evaluation-results-container {
@@ -18,15 +18,17 @@
 
 .evaluation-results-header h1 {
   margin: 0 0 4px;
-  color: #37489c;
+  color: var(--color-primary);
   font-size: 24px;
+  font-weight: 600;
   line-height: 1.2;
 }
 
 .evaluation-results-header p {
   margin: 0;
-  color: #69758a;
-  font-size: 11px;
+  color: var(--color-text-body);
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .evaluation-results-error {
@@ -62,15 +64,17 @@
 }
 
 .evaluation-stat span {
-  color: #69758a;
+  color: var(--color-text-body);
   font-size: 11px;
+  font-weight: 400;
   line-height: 1.2;
 }
 
 .evaluation-stat strong {
   margin-top: 4px;
-  color: #37489c;
-  font-size: 27px;
+  color: var(--color-primary);
+  font-size: 32px;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -101,7 +105,7 @@
   background: #fff;
   color: #334155;
   font: inherit;
-  font-size: 10px;
+  font-size: 11px;
   outline: none;
 }
 
@@ -141,24 +145,25 @@
 }
 
 .evaluation-table th {
-  color: #4d5a72;
-  font-size: 9px;
-  font-weight: 750;
-  letter-spacing: 0.02em;
+  color: var(--color-text-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
 .evaluation-table td {
-  color: #65718a;
-  font-size: 10px;
+  color: var(--color-text-body);
+  font-size: 12px;
 }
 
 .evaluation-teacher-name,
 .evaluation-rating {
   color: #37489c !important;
+  text-decoration: underline;
 }
 
 .evaluation-rating {
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .evaluation-table tbody tr:hover {
@@ -269,7 +274,7 @@
   }
 
   .evaluation-results-header h1 {
-    font-size: 21px;
+    font-size: 24px;
   }
 
   .evaluation-stats {
