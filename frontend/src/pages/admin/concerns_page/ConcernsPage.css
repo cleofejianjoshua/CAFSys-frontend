@@ -29,6 +29,11 @@
   gap: 20px;
 }
 
+.concern-board-header > div {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
 .concern-board-header h1 {
   margin: 0 0 4px;
   color: var(--color-primary);
@@ -37,9 +42,9 @@
   line-height: 1.2;
 }
 
-.concern-board-header p {
+.concern-board-subtitle {
   margin: 0;
-  color: var(--color-text-body);
+  color: var(--color-primary);
   font-size: 12px;
   font-weight: 400;
 }

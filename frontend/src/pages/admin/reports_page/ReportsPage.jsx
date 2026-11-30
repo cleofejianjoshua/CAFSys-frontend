@@ -85,7 +85,7 @@ const ReportsPage = () => {
 
   return <section className="reports-page" aria-labelledby="admin-reports-title">
     <header className="reports-page-header">
-      <div><h1 id="admin-reports-title">Reports</h1><p>Select reports to promote them into a public concern.</p></div>
+      <div><h1 id="admin-reports-title">Reports</h1><p className="reports-page-subtitle">Select reports to promote them into a public concern.</p></div>
       <div className="reports-page-controls">
         <button type="button" onClick={exportCsv} disabled={loading}>Export CSV</button>
         <button type="button" onClick={() => setShowConcernForm(true)} disabled={selectedReportIds.length === 0}>Create Concern</button>

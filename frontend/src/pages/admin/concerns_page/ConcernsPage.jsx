@@ -200,7 +200,7 @@ const ConcernsPage = () => {
       <header className="concern-board-header">
         <div>
           <h1 id="admin-concerns-title">Admin Concern Board</h1>
-          <p>Browse, update, and track concerns submitted by fellow students.</p>
+          <p className="concern-board-subtitle">Overview of student concerns and department activity.</p>
         </div>
         <label className="concern-search">
           <Search size={16} aria-hidden="true" />
