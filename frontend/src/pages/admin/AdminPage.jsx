@@ -13,6 +13,7 @@ export const AdminPage = () => (
       <Route index element={<Navigate to="dashboard" replace />} />
       <Route path="dashboard" element={<DashboardPage />} />
       <Route path="concerns" element={<ConcernsPage />} />
+      <Route path="concerns/:concernId" element={<ConcernsPage />} />
       <Route path="reports" element={<ReportsPage />} />
       <Route path="teacher-evaluation" element={<TeacherEvaluationPage />} />
       <Route path="notifications" element={<NotificationsPage role="admin" />} />

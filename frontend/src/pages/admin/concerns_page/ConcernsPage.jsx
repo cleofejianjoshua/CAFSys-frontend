@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { ChevronDown, ChevronUp, Search } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import { statusLabel } from '../../../utils/status'
 import './ConcernsPage.css'
 
 const ConcernsPage = () => {
+  const navigate = useNavigate()
+  const { concernId } = useParams()
   const [concerns, setConcerns] = useState([])
   const [selected, setSelected] = useState(null)
   const [responseText, setResponseText] = useState('')
@@ -11,6 +15,8 @@ const ConcernsPage = () => {
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [category, setCategory] = useState('All')
 
   const loadConcerns = async () => {
     try {
@@ -32,6 +38,11 @@ const ConcernsPage = () => {
     return () => window.removeEventListener('admin-concerns-updated', handleConcernsUpdated)
   }, [])
 
+  useEffect(() => {
+    if (concernId) openConcern(concernId)
+    else setSelected(null)
+  }, [concernId])
+
   const openConcern = async (id) => {
     try {
       setErrorMsg(null)
@@ -40,6 +51,7 @@ const ConcernsPage = () => {
       setSelected(detail)
       setStatus(detail.status || '')
       setResponseText('')
+      if (!concernId) navigate(`/admin/concerns/${detail.id ?? id}`, { replace: false })
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load concern details.')
     }
@@ -64,33 +76,183 @@ const ConcernsPage = () => {
     }
   }
 
-  return <section className="container" aria-labelledby="admin-concerns-title">
-    <h1 id="admin-concerns-title">Concerns</h1>
-    {errorMsg && <p role="alert">{errorMsg}</p>}
-    {loading ? <p>Loading concerns...</p> : <div>
-      {concerns.length === 0 ? <p>No concerns returned by the backend.</p> : <ul>{concerns.map((concern) => <li key={concern.id}>
-        <button type="button" onClick={() => openConcern(concern.id)}>{concern.title}</button> — {statusLabel(concern.status)}
-      </li>)}</ul>}
-    </div>}
-    {selected && <article aria-labelledby="selected-concern-title">
-      <h2 id="selected-concern-title">{selected.title}</h2>
-      <p>{selected.description}</p>
-      <p>Category: {selected.category}</p>
-      <p>Status: {statusLabel(selected.status)}</p>
-      {Array.isArray(selected.attachments) && selected.attachments.length > 0 && <><h3>Attachments</h3><ul>{selected.attachments.map((attachment, index) => <li key={attachment.id ?? index}>{attachment.original_name}</li>)}</ul></>}
-      {Array.isArray(selected.responses) && selected.responses.length > 0 && <><h3>Responses</h3><ul>{selected.responses.map((item, index) => <li key={item.id ?? index}>{item.response_text}</li>)}</ul></>}
-      <form onSubmit={submitResponse}>
-        <label htmlFor="admin-response">Response</label>
-        <textarea id="admin-response" value={responseText} onChange={(event) => setResponseText(event.target.value)} required />
-        <label htmlFor="admin-status">Status</label>
-        <select id="admin-status" value={status} onChange={(event) => setStatus(event.target.value)}>
-          <option value={selected.status}>{statusLabel(selected.status)}</option>
-          {(selected.allowedStatuses || []).filter((option) => option !== selected.status).map((option) => <option key={option} value={option}>{statusLabel(option)}</option>)}
-        </select>
-        <button type="submit" disabled={saving || !responseText.trim()}>{saving ? 'Saving...' : 'Post response'}</button>
-      </form>
-    </article>}
-  </section>
+  const categories = useMemo(() => {
+    const values = [...new Set(concerns.map((item) => item.category).filter(Boolean))]
+    return ['All', ...values]
+  }, [concerns])
+
+  const visibleConcerns = useMemo(() => concerns.filter((item) => {
+    const matchesCategory = category === 'All' || item.category === category
+    const needle = searchTerm.trim().toLowerCase()
+    const matchesSearch = !needle || `${item.title || ''} ${item.description || ''} ${item.category || ''}`.toLowerCase().includes(needle)
+    return matchesCategory && matchesSearch
+  }), [concerns, category, searchTerm])
+
+  const formatDate = (value) => {
+    if (!value) return '—'
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+  }
+
+  if (concernId) {
+    return (
+      <section className="admin-concerns-page concern-detail-page" aria-labelledby="selected-concern-title">
+        {errorMsg && <p className="concerns-error" role="alert">{errorMsg}</p>}
+        {!selected ? (
+          <div className="concerns-detail-loading">{loading ? 'Loading concern details...' : 'Concern not found.'}</div>
+        ) : (
+          <div className="concern-detail-layout">
+            <main className="concern-detail-main">
+              <div className="concern-detail-heading">
+                <button type="button" className="concern-back-link" onClick={() => navigate('/admin/concerns')}>Concern Board</button>
+                <span>/</span>
+                <span>Concern Details</span>
+              </div>
+              <h1 id="selected-concern-title">{selected.title}</h1>
+
+              <section className="concern-description-section" aria-label="Concern description">
+                <div className="concern-vote-stack" aria-label="Concern votes">
+                  <ChevronUp size={16} />
+                  <strong>{selected.total_votes ?? selected.upvotes ?? 0}</strong>
+                  <ChevronDown size={16} />
+                </div>
+                <p>{selected.description || 'No description provided.'}</p>
+              </section>
+
+              <form className="official-response-form" onSubmit={submitResponse}>
+                <h2>Official Department Response</h2>
+                <textarea
+                  id="admin-response"
+                  value={responseText}
+                  onChange={(event) => setResponseText(event.target.value)}
+                  placeholder="Write your response here..."
+                  required
+                />
+                <button type="submit" disabled={saving || !responseText.trim()}>
+                  {saving ? 'Sending...' : 'Send Response'}
+                </button>
+              </form>
+
+              <section className="concern-updates" aria-labelledby="concern-updates-title">
+                <h2 id="concern-updates-title">Concern Updates</h2>
+                <div className="concern-timeline">
+                  {(selected.responses || []).map((item, index) => (
+                    <article className="timeline-item" key={item.id ?? index}>
+                      <div className="timeline-marker" />
+                      <div className="timeline-card">
+                        <h3>{item.title || item.responder_name || 'Official Department Response Update'}</h3>
+                        <time>{formatDate(item.created_at || item.updated_at)}</time>
+                        <p>{item.response_text || item.response || item.description}</p>
+                      </div>
+                    </article>
+                  ))}
+                  <article className="timeline-item">
+                    <div className="timeline-marker" />
+                    <div className="timeline-card">
+                      <h3>Concern Submitted</h3>
+                      <time>{formatDate(selected.created_at)}</time>
+                      <p>{selected.submitted_by ? `Submitted by ${selected.submitted_by}` : 'Submitted to the department'}</p>
+                    </div>
+                  </article>
+                </div>
+              </section>
+
+              {Array.isArray(selected.attachments) && selected.attachments.length > 0 && (
+                <section className="concern-attachments">
+                  <h2>Attachments</h2>
+                  <ul>{selected.attachments.map((attachment, index) => (
+                    <li key={attachment.id ?? index}>{attachment.original_name || attachment.name || `Attachment ${index + 1}`}</li>
+                  ))}</ul>
+                </section>
+              )}
+            </main>
+
+            <aside className="concern-detail-sidebar" aria-label="Concern information">
+              <h2>Concern Details</h2>
+              <dl>
+                <div><dt>Concern Tag:</dt><dd>{selected.reference_code || selected.id || '—'}</dd></div>
+                <div>
+                  <dt>Status:</dt>
+                  <dd>
+                    <select id="admin-status" value={status} onChange={(event) => setStatus(event.target.value)}>
+                      <option value={selected.status}>{statusLabel(selected.status)}</option>
+                      {(selected.allowedStatuses || ['Pending', 'Ongoing', 'Resolved', 'Overdue']).filter((option) => option !== selected.status).map((option) => (
+                        <option key={option} value={option}>{statusLabel(option)}</option>
+                      ))}
+                    </select>
+                  </dd>
+                </div>
+                <div><dt>Category:</dt><dd>{selected.category || '—'}</dd></div>
+                <div><dt>Time Submitted:</dt><dd>{formatDate(selected.created_at)}</dd></div>
+                <div><dt>Resolution Due:</dt><dd>{formatDate(selected.resolution_due || selected.due_date)}</dd></div>
+                <div><dt>Votes:</dt><dd>{selected.total_votes ?? 0}</dd></div>
+                <div><dt>Similar Individual Reports:</dt><dd>{selected.report_count ?? 0}</dd></div>
+              </dl>
+            </aside>
+          </div>
+        )}
+      </section>
+    )
+  }
+
+  return (
+    <section className="admin-concerns-page concern-board-page" aria-labelledby="admin-concerns-title">
+      <header className="concern-board-header">
+        <div>
+          <h1 id="admin-concerns-title">Admin Concern Board</h1>
+          <p>Browse, update, and track concerns submitted by fellow students.</p>
+        </div>
+        <label className="concern-search">
+          <Search size={16} aria-hidden="true" />
+          <input type="search" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search concerns..." />
+        </label>
+      </header>
+      {errorMsg && <p className="concerns-error" role="alert">{errorMsg}</p>}
+      <div className="concern-filter-row" aria-label="Concern filters">
+        {categories.map((item) => (
+          <button key={item} type="button" className={category === item ? 'active' : ''} aria-pressed={category === item} onClick={() => setCategory(item)}>
+            {item}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <p className="concerns-loading">Loading concerns...</p>
+      ) : (
+        <div className="concern-card-grid">
+          {visibleConcerns.map((item) => (
+            <article className="admin-concern-card" key={item.id} onClick={() => navigate(`/admin/concerns/${item.id}`)}>
+              <div className="admin-concern-card-content">
+                <div className="admin-concern-vote">
+                  <ChevronUp size={15} />
+                  <strong>{item.total_votes ?? item.upvotes ?? 0}</strong>
+                  <ChevronDown size={15} />
+                </div>
+                <div className="admin-concern-copy">
+                  <h2>{item.title}</h2>
+                  <p>{item.description}</p>
+                </div>
+              </div>
+              <div className="admin-concern-meta">
+                <span className="concern-report-count">{item.report_count ?? 0} students reported</span>
+                <span className={`concern-status concern-status-${String(item.status || '').toLowerCase()}`}>{statusLabel(item.status)}</span>
+                {item.category && <span className="concern-category">{item.category}</span>}
+              </div>
+              {item.official_response && (
+                <div className="admin-concern-response">
+                  <strong>Official Department Response</strong>
+                  <p>{item.official_response}</p>
+                </div>
+              )}
+            </article>
+          ))}
+          {!visibleConcerns.length && (
+            <p className="concerns-empty">No concerns returned by the backend.</p>
+          )}
+        </div>
+      )}
+    </section>
+  )
 }
 
 export default ConcernsPage
