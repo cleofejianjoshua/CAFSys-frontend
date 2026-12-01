@@ -94,22 +94,43 @@ const ConcernDetailPage = () => {
     }
   }, [id])
 
+  const getTotalVoters = (item) => {
+    if (item?.upvotes !== undefined || item?.downvotes !== undefined) {
+      return Number(item.upvotes ?? 0) + Number(item.downvotes ?? 0)
+    }
+    return item?.total_votes ?? 0
+  }
+
   const handleVote = async (vote) => {
     if (!data?.concern) return
 
-    const current = data.concern.current_user_vote
+    const prevConcern = data.concern
+    const current = prevConcern.current_user_vote
     const isRemoving = current === vote
-    let nextVotes = Number(data.concern.total_votes ?? 0)
+    let nextVotes = Number(prevConcern.total_votes ?? 0)
+    let nextUpvotes = Number(prevConcern.upvotes ?? 0)
+    let nextDownvotes = Number(prevConcern.downvotes ?? 0)
     let nextVote = null
 
     if (isRemoving) {
       nextVotes += vote === 'upvote' ? -1 : 1
+      if (vote === 'upvote') nextUpvotes = Math.max(0, nextUpvotes - 1)
+      else nextDownvotes = Math.max(0, nextDownvotes - 1)
       nextVote = null
     } else if (current) {
       nextVotes += vote === 'upvote' ? 2 : -2
+      if (vote === 'upvote') {
+        nextUpvotes += 1
+        nextDownvotes = Math.max(0, nextDownvotes - 1)
+      } else {
+        nextDownvotes += 1
+        nextUpvotes = Math.max(0, nextUpvotes - 1)
+      }
       nextVote = vote
     } else {
       nextVotes += vote === 'upvote' ? 1 : -1
+      if (vote === 'upvote') nextUpvotes += 1
+      else nextDownvotes += 1
       nextVote = vote
     }
 
@@ -118,6 +139,8 @@ const ConcernDetailPage = () => {
       concern: {
         ...currentData.concern,
         total_votes: nextVotes,
+        ...(prevConcern.upvotes !== undefined ? { upvotes: nextUpvotes } : {}),
+        ...(prevConcern.downvotes !== undefined ? { downvotes: nextDownvotes } : {}),
         current_user_vote: nextVote,
       },
     }))
@@ -137,7 +160,7 @@ const ConcernDetailPage = () => {
           ...currentData,
           concern: {
             ...currentData.concern,
-            total_votes: serverVote.total_votes,
+            ...serverVote,
             current_user_vote:
               serverVote.current_user_vote !== undefined
                 ? serverVote.current_user_vote
@@ -148,11 +171,7 @@ const ConcernDetailPage = () => {
     } catch (error) {
       setData((currentData) => ({
         ...currentData,
-        concern: {
-          ...currentData.concern,
-          total_votes: data.concern.total_votes,
-          current_user_vote: current,
-        },
+        concern: prevConcern,
       }))
       setErrorMsg(error.message || 'Unable to update vote.')
     } finally {
@@ -321,7 +340,7 @@ const ConcernDetailPage = () => {
               </div>
               <div className="concern-meta-item">
                 <dt className="concern-meta-label">Votes:</dt>
-                <dd className="concern-meta-value">{concern.total_votes ?? 0}</dd>
+                <dd className="concern-meta-value">{getTotalVoters(concern)}</dd>
               </div>
               <div className="concern-meta-item">
                 <dt className="concern-meta-label">Similar Individual Reports:</dt>

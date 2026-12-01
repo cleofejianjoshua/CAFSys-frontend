@@ -185,7 +185,7 @@ const ConcernsPage = () => {
                 <div><dt>Category:</dt><dd>{selected.category || '—'}</dd></div>
                 <div><dt>Time Submitted:</dt><dd>{formatDate(selected.created_at)}</dd></div>
                 <div><dt>Resolution Due:</dt><dd>{formatDate(selected.resolution_due || selected.due_date)}</dd></div>
-                <div><dt>Votes:</dt><dd>{selected.total_votes ?? 0}</dd></div>
+                <div><dt>Votes:</dt><dd>{selected.upvotes !== undefined || selected.downvotes !== undefined ? Number(selected.upvotes ?? 0) + Number(selected.downvotes ?? 0) : (selected.total_votes ?? 0)}</dd></div>
                 <div><dt>Similar Individual Reports:</dt><dd>{selected.report_count ?? 0}</dd></div>
               </dl>
             </aside>
