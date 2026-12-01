@@ -108,7 +108,7 @@ export const StudentTeacherEvaluationPage = () => {
     }
     try {
       await evaluationService.submit({
-        teacherId: Number(activeTeacher.id),
+        teacherId: activeTeacher.id,
         ratings: criteria.map((criterion) => ({
           criterionId: Number(criterion.id),
           rating: ratings[criterion.id],

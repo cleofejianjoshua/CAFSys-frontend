@@ -53,7 +53,7 @@ export const adminService = {
   },
 
   async listEvaluations(params = {}) {
-    const response = await api.get('/admin/evaluations', { params })
+    const response = await api.get('/admin/teachers/evaluations', { params })
     return response.data
   },
 }

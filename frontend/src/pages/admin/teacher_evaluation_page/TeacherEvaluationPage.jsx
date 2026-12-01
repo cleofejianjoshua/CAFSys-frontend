@@ -75,9 +75,15 @@ const TeacherEvaluationPage = () => {
         ...prev,
         {
           id: created.id,
+          teacher_id: created.public_id || created.id,
+          teacher_name: created.name,
           name: created.name,
           department: created.department,
           is_active: created.is_active,
+          responses: 0,
+          date_submitted: null,
+          latest_submission: null,
+          avg_rating: null,
         },
       ])
       setTeacherName('')
@@ -96,7 +102,7 @@ const TeacherEvaluationPage = () => {
     if (!needle) return teachers
 
     return teachers.filter((teacher) => (
-      `${teacher.id || ''} ${teacher.name || ''} ${teacher.department || ''}`
+      `${teacher.teacher_id || teacher.id || ''} ${teacher.teacher_name || teacher.name || ''} ${teacher.department || ''}`
         .toLowerCase()
         .includes(needle)
     ))
@@ -267,22 +273,22 @@ const TeacherEvaluationPage = () => {
                   </tr>
                 ) : visibleTeachers.length ? (
                   visibleTeachers.map((teacher, index) => {
-                    const id = teacher.id ?? `${safePage}-${index}`
+                    const id = teacher.teacher_id || teacher.id || `${safePage}-${index}`
                     const responses =
-                      teacher.response_count ??
                       teacher.responses ??
+                      teacher.response_count ??
                       teacher.total_responses ??
-                      '—'
+                      0
                     const average =
+                      teacher.avg_rating ??
                       teacher.average_rating ??
-                      teacher.averageRating ??
-                      teacher.avg_rating
+                      teacher.averageRating
 
                     return (
                       <tr key={id}>
-                        <td>{teacher.employee_id || teacher.id || '—'}</td>
+                        <td>{teacher.teacher_id || teacher.public_id || teacher.employee_id || teacher.id || '—'}</td>
                         <td className="evaluation-teacher-name">
-                          {teacher.name || '—'}
+                          {teacher.teacher_name || teacher.name || '—'}
                         </td>
                         <td>{teacher.department || '—'}</td>
                         <td>{responses}</td>
