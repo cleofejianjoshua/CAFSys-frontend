@@ -368,12 +368,7 @@
 }
 
 .official-response-heading {
-  display: flex;
   width: 100%;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem 1rem;
   margin-bottom: 0.75rem;
 }
 
@@ -389,6 +384,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.6rem;
+  margin-bottom: 0.35rem;
 }
 
 .official-response-status-controls label {
@@ -429,7 +425,7 @@
 
 .official-response-status-help {
   width: 100%;
-  margin: -0.5rem 0 0;
+  margin: 0 0 0.75rem;
   color: #64748b;
   font-size: 0.8rem;
 }

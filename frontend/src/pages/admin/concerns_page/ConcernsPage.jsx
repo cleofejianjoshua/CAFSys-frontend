@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp, Search, ShieldCheck } from 'lucide-react'
 import adminService from '../../../services/adminService'
+import { useAuth } from '../../../hooks/useAuth'
 import { statusLabel } from '../../../utils/status'
 import './ConcernsPage.css'
 
 const ConcernsPage = () => {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const { concernId } = useParams()
   const [concerns, setConcerns] = useState([])
   const [selected, setSelected] = useState(null)
@@ -94,8 +96,18 @@ const ConcernsPage = () => {
     try {
       setSavingStatus(true)
       setErrorMsg(null)
+      const previousStatus = selected.status
       await adminService.updateConcernStatus(selected.id, status)
-      setSelected((current) => current && ({ ...current, status }))
+      const statusUpdate = {
+        title: 'Status Updated',
+        response_text: `Status changed from ${previousStatus ? statusLabel(previousStatus) : 'Unspecified'} to ${statusLabel(status)}. Updated by ${user?.email || 'Administrator'}.`,
+        created_at: new Date().toISOString(),
+      }
+      setSelected((current) => current && ({
+        ...current,
+        status,
+        responses: [...(Array.isArray(current.responses) ? current.responses : []), statusUpdate],
+      }))
       await loadConcerns()
     } catch (error) {
       setErrorMsg(error.message || 'Unable to update concern status.')
@@ -148,27 +160,27 @@ const ConcernsPage = () => {
               </section>
 
               <section className="official-response-section" aria-labelledby="official-response-title">
+                <div className="official-response-status-controls">
+                  <label htmlFor="admin-status">Status</label>
+                  <select id="admin-status" value={status} onChange={(event) => setStatus(event.target.value)}>
+                    <option value={selected.status}>{statusLabel(selected.status)}</option>
+                    {(selected.allowedStatuses || ['Pending', 'Ongoing', 'Resolved', 'Overdue']).filter((option) => option !== selected.status).map((option) => (
+                      <option key={option} value={option}>{statusLabel(option)}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={saveStatus}
+                    disabled={savingStatus || !status || status === selected.status}
+                  >
+                    {savingStatus ? 'Saving Status...' : 'Save Status'}
+                  </button>
+                </div>
+                <p className="official-response-status-help">
+                  Select a status, then choose Save Status and confirm to update the backend.
+                </p>
                 <div className="official-response-heading">
                   <h2 id="official-response-title">Official Department Response</h2>
-                  <div className="official-response-status-controls">
-                    <label htmlFor="admin-status">Status</label>
-                    <select id="admin-status" value={status} onChange={(event) => setStatus(event.target.value)}>
-                      <option value={selected.status}>{statusLabel(selected.status)}</option>
-                      {(selected.allowedStatuses || ['Pending', 'Ongoing', 'Resolved', 'Overdue']).filter((option) => option !== selected.status).map((option) => (
-                        <option key={option} value={option}>{statusLabel(option)}</option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={saveStatus}
-                      disabled={savingStatus || !status || status === selected.status}
-                    >
-                      {savingStatus ? 'Saving Status...' : 'Save Status'}
-                    </button>
-                  </div>
-                  <p className="official-response-status-help">
-                    Select a status, then choose Save Status and confirm to update the backend.
-                  </p>
                 </div>
                 <form className="official-response-form" onSubmit={submitResponse}>
                   <textarea
