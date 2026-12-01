@@ -15,6 +15,13 @@
   gap: 1rem;
 }
 
+.portal-navbar-inner.container {
+  max-width: none;
+  margin: 0;
+  padding-right: 4rem;
+  padding-left: 4rem;
+}
+
 .portal-navbar-brand {
   display: inline-flex;
   width: fit-content;
