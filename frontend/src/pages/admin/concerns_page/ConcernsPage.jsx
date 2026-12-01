@@ -66,9 +66,18 @@ const ConcernsPage = () => {
       const payload = { response: responseText.trim() }
       if (status && status !== selected.status) payload.status = status
       await adminService.respondToConcern(selected.id, payload)
+      const newResponse = {
+        title: 'Official Department Response Update',
+        response_text: payload.response,
+        created_at: new Date().toISOString(),
+      }
+      setSelected((current) => current && ({
+        ...current,
+        status: payload.status || current.status,
+        responses: [...(Array.isArray(current.responses) ? current.responses : []), newResponse],
+      }))
       setResponseText('')
       await loadConcerns()
-      await openConcern(selected.id)
     } catch (error) {
       setErrorMsg(error.message || 'Unable to save response.')
     } finally {
