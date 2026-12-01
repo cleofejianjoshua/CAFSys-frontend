@@ -59,6 +59,14 @@
   margin: 0;
 }
 
+.reports-concern-form label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--color-text-body);
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .reports-concern-form input,
 .reports-concern-form textarea {
   width: 100%;
@@ -112,7 +120,7 @@
 
 .reports-filters {
   display: grid;
-  grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(145px, 1fr));
+  grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(145px, 1fr));
   gap: 1rem;
   margin: 0 auto 1.5rem;
 }

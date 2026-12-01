@@ -5,7 +5,7 @@ import './ReportsPage.css'
 const EMPTY_FORM = { category: '', title: '', description: '' }
 
 const ReportsPage = () => {
-  const [filters, setFilters] = useState({ search: '', category: '', status: '', dateFrom: '', dateTo: '', sortBy: '', sortOrder: '', page: 1, limit: 10 })
+  const [filters, setFilters] = useState({ search: '', category: '', status: '', sortBy: '', sortOrder: '', page: 1, limit: 10 })
   const [data, setData] = useState({ reports: [] })
   const [selectedReportIds, setSelectedReportIds] = useState([])
   const [concerns, setConcerns] = useState([])
@@ -82,6 +82,7 @@ const ReportsPage = () => {
 
   const reports = data.reports || []
   const columns = reports.length ? Object.keys(reports[0]) : []
+  const sortOptions = [...new Set([...columns, filters.sortBy].filter(Boolean))]
 
   return <section className="reports-page" aria-labelledby="admin-reports-title">
     <header className="reports-page-header">
@@ -96,14 +97,51 @@ const ReportsPage = () => {
     {showConcernForm && <form className="reports-concern-form" onSubmit={createConcern}>
       <h2>Create Concern from {selectedReportIds.length} report{selectedReportIds.length === 1 ? '' : 's'}</h2>
       <p>Leave fields blank to copy category, title, and description from the first selected report.</p>
-      <input aria-label="Concern category" placeholder="Category (optional)" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} />
-      <input aria-label="Concern title" placeholder="Title (optional)" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
-      <textarea aria-label="Concern description" placeholder="Description (optional)" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+      <label htmlFor="reports-concern-category">Category (optional)
+        <input id="reports-concern-category" placeholder="e.g., Facilities" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} />
+      </label>
+      <label htmlFor="reports-concern-title">Title (optional)
+        <input id="reports-concern-title" placeholder="e.g., Classroom air conditioning concerns" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
+      </label>
+      <label htmlFor="reports-concern-description">Description (optional)
+        <textarea id="reports-concern-description" placeholder="e.g., The air conditioning in Room 204 is not working." value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+      </label>
       <button type="submit" disabled={creating}>{creating ? 'Creating...' : 'Create Concern'}</button>
       <button type="button" onClick={() => setShowConcernForm(false)} disabled={creating}>Cancel</button>
     </form>}
 
-    <div className="reports-filters"><input type="search" placeholder="Search" value={filters.search} onChange={update('search')} /><input type="text" placeholder="Category" value={filters.category} onChange={update('category')} /><input type="text" placeholder="Status" value={filters.status} onChange={update('status')} /><input type="date" value={filters.dateFrom} onChange={update('dateFrom')} /><input type="date" value={filters.dateTo} onChange={update('dateTo')} /><input type="text" placeholder="Sort by" value={filters.sortBy} onChange={update('sortBy')} /><select value={filters.sortOrder} onChange={update('sortOrder')}><option value="">Sort order</option><option value="asc">Ascending</option><option value="desc">Descending</option></select></div>
+    <div className="reports-filters">
+      <label htmlFor="reports-search">Search reports
+        <input id="reports-search" type="search" placeholder="e.g., Classroom air conditioning concerns" value={filters.search} onChange={update('search')} />
+      </label>
+      <label htmlFor="reports-category">Category
+        <select id="reports-category" value={filters.category} onChange={update('category')}>
+          <option value="">All categories</option>
+          <option value="Facilities">Facilities</option>
+          <option value="Others">Others</option>
+        </select>
+      </label>
+      <label htmlFor="reports-status">Status
+        <select id="reports-status" value={filters.status} onChange={update('status')}>
+          <option value="">All statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </label>
+      <label htmlFor="reports-sort-by">Sort by
+        <select id="reports-sort-by" value={filters.sortBy} onChange={update('sortBy')}>
+          <option value="">Choose a field</option>
+          {sortOptions.map((column) => <option key={column} value={column}>{column}</option>)}
+        </select>
+      </label>
+      <label htmlFor="reports-sort-order">Sort order
+        <select id="reports-sort-order" value={filters.sortOrder} onChange={update('sortOrder')}>
+          <option value="">Choose an order</option>
+          <option value="asc">Ascending (A to Z)</option>
+          <option value="desc">Descending (Z to A)</option>
+        </select>
+      </label>
+    </div>
     {loading ? <p>Loading reports...</p> : <div className="reports-table-scroll"><table className="reports-table"><thead><tr><th scope="col">Select</th>{columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead><tbody>{reports.map((report, index) => {
       const id = report.id ?? index
       return <tr key={id}><td><input type="checkbox" aria-label={`Select report ${id}`} checked={selectedReportIds.includes(id)} onChange={() => toggleReport(id)} /></td>{columns.map((column) => <td key={column}>{String(report[column] ?? '')}</td>)}</tr>
