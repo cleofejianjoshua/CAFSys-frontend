@@ -98,44 +98,62 @@ const ConcernDetailPage = () => {
     if (!data?.concern) return
 
     const current = data.concern.current_user_vote
+    const isRemoving = current === vote
+    let nextVotes = Number(data.concern.total_votes ?? 0)
+    let nextVote = null
+
+    if (isRemoving) {
+      nextVotes += vote === 'upvote' ? -1 : 1
+      nextVote = null
+    } else if (current) {
+      nextVotes += vote === 'upvote' ? 2 : -2
+      nextVote = vote
+    } else {
+      nextVotes += vote === 'upvote' ? 1 : -1
+      nextVote = vote
+    }
+
+    setData((currentData) => ({
+      ...currentData,
+      concern: {
+        ...currentData.concern,
+        total_votes: nextVotes,
+        current_user_vote: nextVote,
+      },
+    }))
 
     if (data.isSampleData) {
-      let nextVotes = data.concern.total_votes
-      let nextVote = null
-
-      if (current === vote) {
-        nextVotes += vote === 'upvote' ? -1 : 1
-        nextVote = null
-      } else if (current) {
-        nextVotes += vote === 'upvote' ? 2 : -2
-        nextVote = vote
-      } else {
-        nextVotes += vote === 'upvote' ? 1 : -1
-        nextVote = vote
-      }
-
-      setData((currentData) => ({
-        ...currentData,
-        concern: {
-          ...currentData.concern,
-          total_votes: nextVotes,
-          current_user_vote: nextVote,
-        },
-      }))
       return
     }
 
     try {
       setVoting(true)
-      const result =
-        current === vote
-          ? await concernService.removeVote(id)
-          : await concernService.vote(id, vote)
+      const result = isRemoving
+        ? await concernService.removeVote(id)
+        : await concernService.vote(id, vote)
+      const serverVote = result?.vote || result?.concern || result
+      if (serverVote && typeof serverVote.total_votes === 'number') {
+        setData((currentData) => ({
+          ...currentData,
+          concern: {
+            ...currentData.concern,
+            total_votes: serverVote.total_votes,
+            current_user_vote:
+              serverVote.current_user_vote !== undefined
+                ? serverVote.current_user_vote
+                : nextVote,
+          },
+        }))
+      }
+    } catch (error) {
       setData((currentData) => ({
         ...currentData,
-        concern: { ...currentData.concern, ...result.vote },
+        concern: {
+          ...currentData.concern,
+          total_votes: data.concern.total_votes,
+          current_user_vote: current,
+        },
       }))
-    } catch (error) {
       setErrorMsg(error.message || 'Unable to update vote.')
     } finally {
       setVoting(false)

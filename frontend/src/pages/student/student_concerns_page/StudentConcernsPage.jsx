@@ -1,6 +1,8 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
+  ChevronDown,
+  ChevronUp,
   Search,
   MessageSquare,
   ShieldCheck,
@@ -38,8 +40,9 @@ export const StudentConcernsPage = () => {
         description: item.description,
         category: item.category,
         status: statusLabel(item.status),
-        voteCount: item.total_votes,
-        reportCount: item.report_count,
+        voteCount: item.total_votes ?? 0,
+        currentUserVote: item.current_user_vote || null,
+        reportCount: item.report_count ?? 0,
         date: item.created_at,
         officialResponse: item.official_response,
       }))
@@ -57,6 +60,66 @@ export const StudentConcernsPage = () => {
 
   // A submitted report is not a public concern until an administrator promotes it.
   const handleFeedbackSubmitted = () => loadConcerns()
+
+  const handleVote = async (e, concern, vote) => {
+    e.stopPropagation()
+
+    const current = concern.currentUserVote
+    const isRemoving = current === vote
+    let nextVotes = Number(concern.voteCount ?? 0)
+    let nextVote = null
+
+    if (isRemoving) {
+      nextVotes += vote === 'upvote' ? -1 : 1
+      nextVote = null
+    } else if (current) {
+      nextVotes += vote === 'upvote' ? 2 : -2
+      nextVote = vote
+    } else {
+      nextVotes += vote === 'upvote' ? 1 : -1
+      nextVote = vote
+    }
+
+    setConcerns((prev) =>
+      prev.map((item) =>
+        item.id === concern.id
+          ? { ...item, voteCount: nextVotes, currentUserVote: nextVote }
+          : item
+      )
+    )
+
+    try {
+      const result = isRemoving
+        ? await concernService.removeVote(concern.id)
+        : await concernService.vote(concern.id, vote)
+      const serverVote = result?.vote || result?.concern || result
+      if (serverVote && typeof serverVote.total_votes === 'number') {
+        setConcerns((prev) =>
+          prev.map((item) =>
+            item.id === concern.id
+              ? {
+                  ...item,
+                  voteCount: serverVote.total_votes,
+                  currentUserVote:
+                    serverVote.current_user_vote !== undefined
+                      ? serverVote.current_user_vote
+                      : nextVote,
+                }
+              : item
+          )
+        )
+      }
+    } catch (error) {
+      setConcerns((prev) =>
+        prev.map((item) =>
+          item.id === concern.id
+            ? { ...item, voteCount: concern.voteCount, currentUserVote: current }
+            : item
+        )
+      )
+      setErrorMsg(error.message || 'Unable to update vote.')
+    }
+  }
 
   // Filter & Sort Logic
   const filteredConcerns = useMemo(() => {
@@ -228,9 +291,24 @@ export const StudentConcernsPage = () => {
               >
                 {/* Header: Vertical Vote Widget + Title */}
                 <div className="concern-card-header">
-                  <div className="vote-widget" aria-label="Voting unavailable">
-                    <span className="vote-count">{concern.voteCount ?? '—'}</span>
-                    <small>Voting unavailable</small>
+                  <div className="vote-widget" aria-label="Vote on concern">
+                    <button
+                      type="button"
+                      className={`vote-btn ${concern.currentUserVote === 'upvote' ? 'active-up' : ''}`}
+                      onClick={(e) => handleVote(e, concern, 'upvote')}
+                      aria-label="Upvote concern"
+                    >
+                      <ChevronUp size={16} />
+                    </button>
+                    <span className="vote-count">{concern.voteCount ?? 0}</span>
+                    <button
+                      type="button"
+                      className={`vote-btn ${concern.currentUserVote === 'downvote' ? 'active-down' : ''}`}
+                      onClick={(e) => handleVote(e, concern, 'downvote')}
+                      aria-label="Downvote concern"
+                    >
+                      <ChevronDown size={16} />
+                    </button>
                   </div>
 
                   <h2 className="concern-card-title">{concern.title}</h2>
@@ -242,7 +320,7 @@ export const StudentConcernsPage = () => {
                 {/* Metadata Badges: Report Count, Status, Category */}
                 <div className="concern-badges-row">
                   <span className="badge-report-count">
-                    {concern.reportCount ?? '—'} students reported
+                    {concern.reportCount ?? 0} students reported
                   </span>
 
                   <span
