@@ -34,34 +34,23 @@ export const StudentConcernsPage = () => {
     try {
       setLoading(true)
       const response = await concernService.list({ limit: 100 })
-      const baseConcerns = response.concerns || []
-      const detailedResults = await Promise.allSettled(
-        baseConcerns.map((item) => concernService.get(item.id))
-      )
-      const mapped = baseConcerns.map((item, index) => {
-        const detailResult = detailedResults[index]
-        const detailConcern =
-          detailResult?.status === 'fulfilled'
-            ? detailResult.value?.concern || item
-            : item
+      const mapped = (response.concerns || []).map((item) => {
+        const netVotes =
+          item.total_votes !== undefined && item.total_votes !== null
+            ? Number(item.total_votes)
+            : Number(item.upvotes ?? 0) - Number(item.downvotes ?? 0)
 
         return {
-          id: detailConcern.id ?? item.id,
-          title: detailConcern.title ?? item.title,
-          description: detailConcern.description ?? item.description,
-          category: detailConcern.category ?? item.category,
-          status: statusLabel(detailConcern.status ?? item.status),
-          voteCount:
-            detailConcern.total_votes ??
-            item.total_votes ??
-            item.upvotes ??
-            0,
-          currentUserVote:
-            detailConcern.current_user_vote ?? item.current_user_vote ?? null,
-          reportCount: detailConcern.report_count ?? item.report_count ?? 0,
-          date: detailConcern.created_at ?? item.created_at,
-          officialResponse:
-            detailConcern.official_response ?? item.official_response,
+          id: item.id,
+          title: item.title,
+          description: item.description,
+          category: item.category,
+          status: statusLabel(item.status),
+          voteCount: netVotes,
+          currentUserVote: item.current_user_vote ?? null,
+          reportCount: item.report_count ?? 0,
+          date: item.created_at,
+          officialResponse: item.official_response,
         }
       })
       setConcerns(mapped)
@@ -110,14 +99,18 @@ export const StudentConcernsPage = () => {
       const result = isRemoving
         ? await concernService.removeVote(concern.id)
         : await concernService.vote(concern.id, vote)
-      const serverVote = result?.vote || result?.concern || result
-      if (serverVote && typeof serverVote.total_votes === 'number') {
+      const serverVote = result?.vote || result
+      if (serverVote && (serverVote.upvotes !== undefined || typeof serverVote.total_votes === 'number')) {
+        const netVotes =
+          serverVote.upvotes !== undefined || serverVote.downvotes !== undefined
+            ? Number(serverVote.upvotes ?? 0) - Number(serverVote.downvotes ?? 0)
+            : Number(serverVote.total_votes)
         setConcerns((prev) =>
           prev.map((item) =>
             item.id === concern.id
               ? {
                   ...item,
-                  voteCount: serverVote.total_votes,
+                  voteCount: netVotes,
                   currentUserVote:
                     serverVote.current_user_vote !== undefined
                       ? serverVote.current_user_vote

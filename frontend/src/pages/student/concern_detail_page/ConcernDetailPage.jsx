@@ -65,9 +65,41 @@ const ConcernDetailPage = () => {
       try {
         setLoading(true)
         setErrorMsg(null)
-        const result = await concernService.get(id)
+        const [result, voteResult] = await Promise.all([
+          concernService.get(id),
+          concernService.getVote(id).catch(() => null),
+        ])
         if (active) {
-          setData(result)
+          const voteSummary =
+            voteResult?.vote || result?.vote_totals || result?.concern?.vote_totals
+          const upvotes = voteSummary?.upvotes ?? result?.concern?.upvotes
+          const downvotes = voteSummary?.downvotes ?? result?.concern?.downvotes
+          const netVotes =
+            upvotes !== undefined || downvotes !== undefined
+              ? Number(upvotes ?? 0) - Number(downvotes ?? 0)
+              : Number(result?.concern?.total_votes ?? 0)
+          const totalVoters =
+            voteSummary?.total ??
+            (upvotes !== undefined || downvotes !== undefined
+              ? Number(upvotes ?? 0) + Number(downvotes ?? 0)
+              : netVotes)
+          const currentUserVote =
+            voteSummary?.current_user_vote ??
+            result?.current_user_vote ??
+            result?.concern?.current_user_vote ??
+            null
+
+          setData({
+            ...result,
+            concern: {
+              ...result.concern,
+              upvotes,
+              downvotes,
+              total_votes: netVotes,
+              total_voters: totalVoters,
+              current_user_vote: currentUserVote,
+            },
+          })
         }
       } catch (error) {
         const fallback =
@@ -95,6 +127,9 @@ const ConcernDetailPage = () => {
   }, [id])
 
   const getTotalVoters = (item) => {
+    if (item?.total_voters !== undefined && item?.total_voters !== null) {
+      return Number(item.total_voters)
+    }
     if (item?.upvotes !== undefined || item?.downvotes !== undefined) {
       return Number(item.upvotes ?? 0) + Number(item.downvotes ?? 0)
     }
@@ -139,6 +174,7 @@ const ConcernDetailPage = () => {
       concern: {
         ...currentData.concern,
         total_votes: nextVotes,
+        total_voters: nextUpvotes + nextDownvotes,
         ...(prevConcern.upvotes !== undefined ? { upvotes: nextUpvotes } : {}),
         ...(prevConcern.downvotes !== undefined ? { downvotes: nextDownvotes } : {}),
         current_user_vote: nextVote,
@@ -154,13 +190,26 @@ const ConcernDetailPage = () => {
       const result = isRemoving
         ? await concernService.removeVote(id)
         : await concernService.vote(id, vote)
-      const serverVote = result?.vote || result?.concern || result
-      if (serverVote && typeof serverVote.total_votes === 'number') {
+      const serverVote = result?.vote || result
+      if (serverVote && (serverVote.upvotes !== undefined || typeof serverVote.total_votes === 'number')) {
+        const netVotes =
+          serverVote.upvotes !== undefined || serverVote.downvotes !== undefined
+            ? Number(serverVote.upvotes ?? 0) - Number(serverVote.downvotes ?? 0)
+            : Number(serverVote.total_votes)
+        const totalVoters =
+          serverVote.total ??
+          (serverVote.upvotes !== undefined || serverVote.downvotes !== undefined
+            ? Number(serverVote.upvotes ?? 0) + Number(serverVote.downvotes ?? 0)
+            : netVotes)
+
         setData((currentData) => ({
           ...currentData,
           concern: {
             ...currentData.concern,
-            ...serverVote,
+            upvotes: serverVote.upvotes ?? currentData.concern.upvotes,
+            downvotes: serverVote.downvotes ?? currentData.concern.downvotes,
+            total_votes: netVotes,
+            total_voters: totalVoters,
             current_user_vote:
               serverVote.current_user_vote !== undefined
                 ? serverVote.current_user_vote
