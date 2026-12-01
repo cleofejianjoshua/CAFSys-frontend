@@ -41,6 +41,11 @@ export const adminService = {
     })
     return response.data
   },
+
+  async createTeacher(payload) {
+    const response = await api.post('/admin/teachers', payload)
+    return response.data
+  },
 }
 
 export default adminService

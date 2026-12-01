@@ -12,6 +12,11 @@
 }
 
 .evaluation-results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
   margin-bottom: 17px;
 }
 
@@ -32,10 +37,121 @@
   line-height: 1.4;
 }
 
+.evaluation-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  background: var(--color-primary);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.evaluation-add-btn:hover:not(:disabled) {
+  border-color: #293879;
+  background: #293879;
+}
+
+.evaluation-add-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.evaluation-cancel-btn {
+  border: 1px solid #cbd3e4;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-text-body);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+}
+
+.evaluation-cancel-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.evaluation-teacher-form {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 720px;
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid #cbd3e4;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.evaluation-teacher-form h2,
+.evaluation-teacher-form p {
+  margin: 0;
+}
+
+.evaluation-teacher-form h2 {
+  color: #2b3e83;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.evaluation-teacher-form p {
+  color: #55688a;
+  font-size: 0.85rem;
+}
+
+.evaluation-teacher-form label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--color-text-body);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.evaluation-teacher-form input,
+.evaluation-teacher-form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.62rem 0.75rem;
+  border: 1px solid #cbd3e4;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.evaluation-teacher-form input:focus,
+.evaluation-teacher-form select:focus {
+  outline: none;
+  border-color: #37489c;
+  box-shadow: 0 0 0 3px rgba(55, 72, 156, 0.12);
+}
+
+.evaluation-teacher-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
 .evaluation-results-error {
   margin: 0 0 12px;
   color: #b42318;
   font-size: 12px;
+}
+
+.evaluation-results-success {
+  margin: 0 0 12px;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .evaluation-stats {

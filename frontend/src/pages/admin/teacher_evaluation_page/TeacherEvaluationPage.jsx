@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
+import adminService from '../../../services/adminService'
 import evaluationService from '../../../services/evaluationService'
 import './TeacherEvaluationPage.css'
 
 const PAGE_SIZE_OPTIONS = [5, 10, 15, 20]
+const DEPARTMENT_OPTIONS = ['BSIT', 'BSCS', 'BSIS', 'BSDIA']
 
 const formatDate = (value) => {
   if (!value) return '—'
@@ -23,24 +25,72 @@ const TeacherEvaluationPage = () => {
   const [pageSize, setPageSize] = useState(10)
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState(null)
+  const [successMsg, setSuccessMsg] = useState(null)
+  const [showAddForm, setShowAddForm] = useState(false)
+  const [teacherName, setTeacherName] = useState('')
+  const [teacherDepartment, setTeacherDepartment] = useState('')
+  const [submittingTeacher, setSubmittingTeacher] = useState(false)
+
+  const loadTeachers = async () => {
+    try {
+      setLoading(true)
+      setErrorMsg(null)
+      const data = await evaluationService.getTeachers({ limit: 100 })
+      setTeachers(data.teachers || [])
+    } catch (error) {
+      setTeachers([])
+      setErrorMsg(error.message || 'Unable to load evaluation results.')
+    } finally {
+      setLoading(false)
+    }
+  }
 
   useEffect(() => {
-    const loadTeachers = async () => {
-      try {
-        setLoading(true)
-        setErrorMsg(null)
-        const data = await evaluationService.getTeachers({ limit: 100 })
-        setTeachers(data.teachers || [])
-      } catch (error) {
-        setTeachers([])
-        setErrorMsg(error.message || 'Unable to load evaluation results.')
-      } finally {
-        setLoading(false)
-      }
-    }
-
     loadTeachers()
   }, [])
+
+  const handleAddTeacher = async (event) => {
+    event.preventDefault()
+    const name = teacherName.trim()
+    const department = teacherDepartment.trim()
+
+    if (!name || !department) {
+      setErrorMsg('Name and department are required.')
+      return
+    }
+    if (name.length > 200) {
+      setErrorMsg('Teacher name must be 200 characters or fewer.')
+      return
+    }
+    if (department.length > 100) {
+      setErrorMsg('Department must be 100 characters or fewer.')
+      return
+    }
+
+    try {
+      setSubmittingTeacher(true)
+      setErrorMsg(null)
+      setSuccessMsg(null)
+      const created = await adminService.createTeacher({ name, department })
+      setTeachers((prev) => [
+        ...prev,
+        {
+          id: created.id,
+          name: created.name,
+          department: created.department,
+          is_active: created.is_active,
+        },
+      ])
+      setTeacherName('')
+      setTeacherDepartment('')
+      setShowAddForm(false)
+      setSuccessMsg(`Added ${created.name} (${created.department}) for evaluation.`)
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to add teacher.')
+    } finally {
+      setSubmittingTeacher(false)
+    }
+  }
 
   const filteredTeachers = useMemo(() => {
     const needle = searchTerm.trim().toLowerCase()
@@ -85,11 +135,83 @@ const TeacherEvaluationPage = () => {
     <section className="evaluation-results-page" aria-labelledby="admin-teacher-evaluation-title">
       <div className="evaluation-results-container">
         <header className="evaluation-results-header">
-          <h1 id="admin-teacher-evaluation-title">Evaluation Results</h1>
-          <p>View teacher evaluation responses and overall performance.</p>
+          <div>
+            <h1 id="admin-teacher-evaluation-title">Evaluation Results</h1>
+            <p>View teacher evaluation responses and overall performance.</p>
+          </div>
+          <button
+            type="button"
+            className="evaluation-add-btn"
+            onClick={() => {
+              setShowAddForm((prev) => !prev)
+              setErrorMsg(null)
+              setSuccessMsg(null)
+            }}
+          >
+            <Plus size={14} aria-hidden="true" />
+            {showAddForm ? 'Close Form' : 'Add Teacher'}
+          </button>
         </header>
 
+        {showAddForm && (
+          <form className="evaluation-teacher-form" onSubmit={handleAddTeacher}>
+            <h2>Add Teacher for Evaluation</h2>
+            <p>Create a new active teacher available for student evaluation.</p>
+            <label>
+              <span>Teacher Name</span>
+              <input
+                type="text"
+                value={teacherName}
+                onChange={(event) => setTeacherName(event.target.value)}
+                placeholder="e.g. Dr. Jane Doe"
+                maxLength={200}
+                disabled={submittingTeacher}
+                required
+              />
+            </label>
+            <label>
+              <span>Department</span>
+              <select
+                value={teacherDepartment}
+                onChange={(event) => setTeacherDepartment(event.target.value)}
+                disabled={submittingTeacher}
+                required
+              >
+                <option value="" disabled>
+                  Select department
+                </option>
+                {DEPARTMENT_OPTIONS.map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="evaluation-teacher-form-actions">
+              <button
+                type="button"
+                className="evaluation-cancel-btn"
+                onClick={() => {
+                  setShowAddForm(false)
+                  setErrorMsg(null)
+                }}
+                disabled={submittingTeacher}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="evaluation-add-btn"
+                disabled={submittingTeacher}
+              >
+                {submittingTeacher ? 'Adding...' : 'Save Teacher'}
+              </button>
+            </div>
+          </form>
+        )}
+
         {errorMsg && <p className="evaluation-results-error" role="alert">{errorMsg}</p>}
+        {successMsg && <p className="evaluation-results-success" role="status">{successMsg}</p>}
 
         <div className="evaluation-stats" aria-label="Evaluation summary">
           <div className="evaluation-stat">
@@ -128,6 +250,7 @@ const TeacherEvaluationPage = () => {
                 <tr>
                   <th scope="col">TEACHER ID</th>
                   <th scope="col">TEACHER NAME</th>
+                  <th scope="col">DEPARTMENT</th>
                   <th scope="col">RESPONSES</th>
                   <th scope="col">DATE SUBMITTED</th>
                   <th scope="col">LATEST SUBMISSION</th>
@@ -137,7 +260,7 @@ const TeacherEvaluationPage = () => {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td className="evaluation-table-empty" colSpan="6">Loading evaluation results...</td>
+                    <td className="evaluation-table-empty" colSpan="7">Loading evaluation results...</td>
                   </tr>
                 ) : visibleTeachers.length ? (
                   visibleTeachers.map((teacher, index) => {
@@ -151,6 +274,7 @@ const TeacherEvaluationPage = () => {
                         <td className="evaluation-teacher-name">
                           {teacher.name || '—'}
                         </td>
+                        <td>{teacher.department || '—'}</td>
                         <td>{responses}</td>
                         <td>{formatDate(teacher.first_submitted_at || teacher.date_submitted)}</td>
                         <td>{formatDate(teacher.updated_at || teacher.latest_submission || teacher.date_submitted)}</td>
@@ -162,7 +286,7 @@ const TeacherEvaluationPage = () => {
                   })
                 ) : (
                   <tr>
-                    <td className="evaluation-table-empty" colSpan="6">
+                    <td className="evaluation-table-empty" colSpan="7">
                       No evaluation results returned by the backend.
                     </td>
                   </tr>
