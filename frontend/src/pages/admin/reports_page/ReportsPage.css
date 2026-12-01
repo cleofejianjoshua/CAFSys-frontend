@@ -3,6 +3,7 @@
   min-width: 0;
   padding: 2rem;
   background: #f2f2f2;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: var(--color-primary);
 }
 
@@ -23,16 +24,20 @@
 }
 
 .reports-page-header h1 {
-  color: var(--color-primary);
-  font-size: 24px;
-  font-weight: 600;
-  margin-bottom: 4px;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #2b3e83;
+  margin: 0 0 0.4rem 0;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .reports-page-header p {
-  color: var(--color-text-body);
-  font-size: 12px;
+  font-size: 0.95rem;
+  color: #55688a;
+  margin: 0;
   font-weight: 400;
+  line-height: 1.4;
 }
 
 .reports-page-controls {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ChevronDown, ChevronUp, Search } from 'lucide-react'
+import { ChevronDown, ChevronUp, Search, ShieldCheck } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import { statusLabel } from '../../../utils/status'
 import './ConcernsPage.css'
@@ -222,17 +222,15 @@ const ConcernsPage = () => {
         <div className="concern-card-grid">
           {visibleConcerns.map((item) => (
             <article className="admin-concern-card" key={item.id} onClick={() => navigate(`/admin/concerns/${item.id}`)}>
-              <div className="admin-concern-card-content">
+              <div className="admin-concern-card-header">
                 <div className="admin-concern-vote">
-                  <ChevronUp size={15} />
+                  <ChevronUp size={16} />
                   <strong>{item.total_votes ?? item.upvotes ?? 0}</strong>
-                  <ChevronDown size={15} />
+                  <ChevronDown size={16} />
                 </div>
-                <div className="admin-concern-copy">
-                  <h2>{item.title}</h2>
-                  <p>{item.description}</p>
-                </div>
+                <h2>{item.title}</h2>
               </div>
+              <p className="admin-concern-description">{item.description}</p>
               <div className="admin-concern-meta">
                 <span className="concern-report-count">{item.report_count ?? 0} students reported</span>
                 <span className={`concern-status concern-status-${String(item.status || '').toLowerCase()}`}>{statusLabel(item.status)}</span>
@@ -240,7 +238,10 @@ const ConcernsPage = () => {
               </div>
               {item.official_response && (
                 <div className="admin-concern-response">
-                  <strong>Official Department Response</strong>
+                  <div className="admin-concern-response-tag">
+                    <ShieldCheck size={14} />
+                    <span>Official Department Response</span>
+                  </div>
                   <p>{item.official_response}</p>
                 </div>
               )}
