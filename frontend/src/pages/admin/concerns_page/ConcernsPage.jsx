@@ -15,6 +15,7 @@ const ConcernsPage = () => {
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState(null)
   const [saving, setSaving] = useState(false)
+  const [savingStatus, setSavingStatus] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [category, setCategory] = useState('All')
 
@@ -64,7 +65,6 @@ const ConcernsPage = () => {
       setSaving(true)
       setErrorMsg(null)
       const payload = { response: responseText.trim() }
-      if (status && status !== selected.status) payload.status = status
       await adminService.respondToConcern(selected.id, payload)
       const newResponse = {
         title: 'Official Department Response Update',
@@ -73,7 +73,6 @@ const ConcernsPage = () => {
       }
       setSelected((current) => current && ({
         ...current,
-        status: payload.status || current.status,
         responses: [...(Array.isArray(current.responses) ? current.responses : []), newResponse],
       }))
       setResponseText('')
@@ -82,6 +81,26 @@ const ConcernsPage = () => {
       setErrorMsg(error.message || 'Unable to save response.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const saveStatus = async () => {
+    if (!selected || !status || status === selected.status) return
+    const confirmed = window.confirm(
+      `Save status as "${statusLabel(status)}"? This will update the concern on the backend.`
+    )
+    if (!confirmed) return
+
+    try {
+      setSavingStatus(true)
+      setErrorMsg(null)
+      await adminService.updateConcernStatus(selected.id, status)
+      setSelected((current) => current && ({ ...current, status }))
+      await loadConcerns()
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to update concern status.')
+    } finally {
+      setSavingStatus(false)
     }
   }
 
@@ -128,19 +147,42 @@ const ConcernsPage = () => {
                 <p>{selected.description || 'No description provided.'}</p>
               </section>
 
-              <form className="official-response-form" onSubmit={submitResponse}>
-                <h2>Official Department Response</h2>
-                <textarea
-                  id="admin-response"
-                  value={responseText}
-                  onChange={(event) => setResponseText(event.target.value)}
-                  placeholder="Write your response here..."
-                  required
-                />
-                <button type="submit" disabled={saving || !responseText.trim()}>
-                  {saving ? 'Sending...' : 'Send Response'}
-                </button>
-              </form>
+              <section className="official-response-section" aria-labelledby="official-response-title">
+                <div className="official-response-heading">
+                  <h2 id="official-response-title">Official Department Response</h2>
+                  <div className="official-response-status-controls">
+                    <label htmlFor="admin-status">Status</label>
+                    <select id="admin-status" value={status} onChange={(event) => setStatus(event.target.value)}>
+                      <option value={selected.status}>{statusLabel(selected.status)}</option>
+                      {(selected.allowedStatuses || ['Pending', 'Ongoing', 'Resolved', 'Overdue']).filter((option) => option !== selected.status).map((option) => (
+                        <option key={option} value={option}>{statusLabel(option)}</option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={saveStatus}
+                      disabled={savingStatus || !status || status === selected.status}
+                    >
+                      {savingStatus ? 'Saving Status...' : 'Save Status'}
+                    </button>
+                  </div>
+                  <p className="official-response-status-help">
+                    Select a status, then choose Save Status and confirm to update the backend.
+                  </p>
+                </div>
+                <form className="official-response-form" onSubmit={submitResponse}>
+                  <textarea
+                    id="admin-response"
+                    value={responseText}
+                    onChange={(event) => setResponseText(event.target.value)}
+                    placeholder="Write your response here..."
+                    required
+                  />
+                  <button type="submit" disabled={saving || !responseText.trim()}>
+                    {saving ? 'Sending...' : 'Send Response'}
+                  </button>
+                </form>
+              </section>
 
               <section className="concern-updates" aria-labelledby="concern-updates-title">
                 <h2 id="concern-updates-title">Concern Updates</h2>
@@ -180,17 +222,7 @@ const ConcernsPage = () => {
               <h2>Concern Details</h2>
               <dl>
                 <div><dt>Concern Tag:</dt><dd>{selected.reference_code || selected.id || '—'}</dd></div>
-                <div>
-                  <dt>Status:</dt>
-                  <dd>
-                    <select id="admin-status" value={status} onChange={(event) => setStatus(event.target.value)}>
-                      <option value={selected.status}>{statusLabel(selected.status)}</option>
-                      {(selected.allowedStatuses || ['Pending', 'Ongoing', 'Resolved', 'Overdue']).filter((option) => option !== selected.status).map((option) => (
-                        <option key={option} value={option}>{statusLabel(option)}</option>
-                      ))}
-                    </select>
-                  </dd>
-                </div>
+                <div><dt>Status:</dt><dd>{statusLabel(selected.status)}</dd></div>
                 <div><dt>Category:</dt><dd>{selected.category || '—'}</dd></div>
                 <div><dt>Time Submitted:</dt><dd>{formatDate(selected.created_at)}</dd></div>
                 <div><dt>Resolution Due:</dt><dd>{formatDate(selected.resolution_due || selected.due_date)}</dd></div>

@@ -21,6 +21,11 @@ export const adminService = {
     return response.data
   },
 
+  async updateConcernStatus(id, status) {
+    const response = await api.patch(`/admin/concerns/${id}/status`, { status })
+    return response.data
+  },
+
   async listReports(params = {}) {
     const cleanParams = Object.fromEntries(
       Object.entries(params).filter(([, value]) => value !== '' && value != null)
