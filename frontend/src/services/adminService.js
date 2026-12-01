@@ -51,6 +51,11 @@ export const adminService = {
     const response = await api.post('/admin/teachers', payload)
     return response.data
   },
+
+  async listEvaluations(params = {}) {
+    const response = await api.get('/admin/evaluations', { params })
+    return response.data
+  },
 }
 
 export default adminService

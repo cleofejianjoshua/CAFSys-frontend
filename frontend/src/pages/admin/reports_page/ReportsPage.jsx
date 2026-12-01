@@ -14,7 +14,15 @@ const formatColumnTitle = (column) => normalizeColumnName(column)
   .replace(/\bId\b/g, 'ID')
 
 const isRedundantReportColumn = (column) => (
-  ['description', 'submission description'].includes(
+  [
+    'description',
+    'submission description',
+    'id',
+    'total votes',
+    'upvotes',
+    'downvotes',
+    'vote breakdown',
+  ].includes(
     normalizeColumnName(column).toLowerCase()
   )
 )

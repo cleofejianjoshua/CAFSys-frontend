@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Search } from 'lucide-react'
 import adminService from '../../../services/adminService'
-import evaluationService from '../../../services/evaluationService'
 import './TeacherEvaluationPage.css'
 
 const PAGE_SIZE_OPTIONS = [5, 10, 15, 20]
@@ -35,8 +34,8 @@ const TeacherEvaluationPage = () => {
     try {
       setLoading(true)
       setErrorMsg(null)
-      const data = await evaluationService.getTeachers({ limit: 100 })
-      setTeachers(data.teachers || [])
+      const data = await adminService.listEvaluations({ limit: 100 })
+      setTeachers(data.teachers || data.evaluations || data.results || [])
     } catch (error) {
       setTeachers([])
       setErrorMsg(error.message || 'Unable to load evaluation results.')
@@ -115,11 +114,15 @@ const TeacherEvaluationPage = () => {
   }, [searchTerm, pageSize])
 
   const totalResponses = teachers.reduce(
-    (total, teacher) => total + Number(teacher.response_count || teacher.responses || 0),
+    (total, teacher) =>
+      total + Number(teacher.response_count ?? teacher.responses ?? teacher.total_responses ?? 0),
     0
   )
   const evaluatedCount = teachers.filter(
-    (teacher) => teacher.already_evaluated || teacher.evaluated
+    (teacher) =>
+      teacher.already_evaluated ||
+      teacher.evaluated ||
+      Number(teacher.response_count ?? teacher.responses ?? teacher.total_responses ?? 0) > 0
   ).length
   const pendingCount = teachers.length - evaluatedCount
   const completion = teachers.length
@@ -265,8 +268,15 @@ const TeacherEvaluationPage = () => {
                 ) : visibleTeachers.length ? (
                   visibleTeachers.map((teacher, index) => {
                     const id = teacher.id ?? `${safePage}-${index}`
-                    const responses = teacher.response_count ?? teacher.responses ?? '—'
-                    const average = teacher.average_rating ?? teacher.averageRating
+                    const responses =
+                      teacher.response_count ??
+                      teacher.responses ??
+                      teacher.total_responses ??
+                      '—'
+                    const average =
+                      teacher.average_rating ??
+                      teacher.averageRating ??
+                      teacher.avg_rating
 
                     return (
                       <tr key={id}>
@@ -276,8 +286,22 @@ const TeacherEvaluationPage = () => {
                         </td>
                         <td>{teacher.department || '—'}</td>
                         <td>{responses}</td>
-                        <td>{formatDate(teacher.first_submitted_at || teacher.date_submitted)}</td>
-                        <td>{formatDate(teacher.updated_at || teacher.latest_submission || teacher.date_submitted)}</td>
+                        <td>
+                          {formatDate(
+                            teacher.first_submitted_at ||
+                              teacher.date_submitted ||
+                              teacher.firstSubmittedAt
+                          )}
+                        </td>
+                        <td>
+                          {formatDate(
+                            teacher.latest_submission ||
+                              teacher.latest_submitted_at ||
+                              teacher.latestSubmission ||
+                              teacher.updated_at ||
+                              teacher.date_submitted
+                          )}
+                        </td>
                         <td className="evaluation-rating">
                           {average == null ? '—' : `★ ${Number(average).toFixed(1)}`}
                         </td>
