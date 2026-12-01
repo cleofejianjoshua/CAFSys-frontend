@@ -36,9 +36,9 @@ export const StudentConcernsPage = () => {
       const response = await concernService.list({ limit: 100 })
       const mapped = (response.concerns || []).map((item) => {
         const netVotes =
-          item.total_votes !== undefined && item.total_votes !== null
-            ? Number(item.total_votes)
-            : Number(item.upvotes ?? 0) - Number(item.downvotes ?? 0)
+          item.upvotes !== undefined || item.downvotes !== undefined
+            ? Number(item.upvotes ?? 0) - Number(item.downvotes ?? 0)
+            : Number(item.total_votes ?? 0)
 
         return {
           id: item.id,
