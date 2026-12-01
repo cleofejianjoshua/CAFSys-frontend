@@ -4,6 +4,21 @@ import './ReportsPage.css'
 
 const EMPTY_FORM = { category: '', title: '', description: '' }
 
+const normalizeColumnName = (column) => column
+  .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+  .replace(/[_-]+/g, ' ')
+  .trim()
+
+const formatColumnTitle = (column) => normalizeColumnName(column)
+  .replace(/\b\w/g, (letter) => letter.toUpperCase())
+  .replace(/\bId\b/g, 'ID')
+
+const isRedundantReportColumn = (column) => (
+  ['description', 'submission description'].includes(
+    normalizeColumnName(column).toLowerCase()
+  )
+)
+
 const ReportsPage = () => {
   const [filters, setFilters] = useState({ search: '', category: '', status: '', sortBy: '', sortOrder: '', page: 1, limit: 10 })
   const [data, setData] = useState({ reports: [] })
@@ -82,7 +97,9 @@ const ReportsPage = () => {
 
   const reports = data.reports || []
   const columns = reports.length ? Object.keys(reports[0]) : []
-  const sortOptions = [...new Set([...columns, filters.sortBy].filter(Boolean))]
+  const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
+  const sortOptions = [...new Set([...visibleColumns, filters.sortBy]
+    .filter((column) => column && !isRedundantReportColumn(column)))]
 
   return <section className="reports-page" aria-labelledby="admin-reports-title">
     <header className="reports-page-header">
@@ -118,6 +135,9 @@ const ReportsPage = () => {
         <select id="reports-category" value={filters.category} onChange={update('category')}>
           <option value="">All categories</option>
           <option value="Facilities">Facilities</option>
+          <option value="Academic">Academic</option>
+          <option value="Campus">Campus</option>
+          <option value="Faculties">Faculty</option>
           <option value="Others">Others</option>
         </select>
       </label>
@@ -131,7 +151,7 @@ const ReportsPage = () => {
       <label htmlFor="reports-sort-by">Sort by
         <select id="reports-sort-by" value={filters.sortBy} onChange={update('sortBy')}>
           <option value="">Choose a field</option>
-          {sortOptions.map((column) => <option key={column} value={column}>{column}</option>)}
+          {sortOptions.map((column) => <option key={column} value={column}>{formatColumnTitle(column)}</option>)}
         </select>
       </label>
       <label htmlFor="reports-sort-order">Sort order
@@ -142,10 +162,10 @@ const ReportsPage = () => {
         </select>
       </label>
     </div>
-    {loading ? <p>Loading reports...</p> : <div className="reports-table-scroll"><table className="reports-table"><thead><tr><th scope="col">Select</th>{columns.map((column) => <th key={column} scope="col">{column}</th>)}</tr></thead><tbody>{reports.map((report, index) => {
+    {loading ? <p>Loading reports...</p> : <div className="reports-table-scroll"><table className="reports-table"><thead><tr><th scope="col">Select</th>{visibleColumns.map((column) => <th key={column} scope="col">{formatColumnTitle(column)}</th>)}</tr></thead><tbody>{reports.map((report, index) => {
       const id = report.id ?? index
-      return <tr key={id}><td><input type="checkbox" aria-label={`Select report ${id}`} checked={selectedReportIds.includes(id)} onChange={() => toggleReport(id)} /></td>{columns.map((column) => <td key={column}>{String(report[column] ?? '')}</td>)}</tr>
-    })}{reports.length === 0 && <tr><td colSpan={Math.max(columns.length + 1, 1)}>No reports returned by the backend.</td></tr>}</tbody></table></div>}
+      return <tr key={id}><td><input type="checkbox" aria-label={`Select report ${id}`} checked={selectedReportIds.includes(id)} onChange={() => toggleReport(id)} /></td>{visibleColumns.map((column) => <td key={column}>{String(report[column] ?? '')}</td>)}</tr>
+    })}{reports.length === 0 && <tr><td colSpan={Math.max(visibleColumns.length + 1, 1)}>No reports returned by the backend.</td></tr>}</tbody></table></div>}
     <div><button type="button" onClick={() => setFilters((current) => ({ ...current, page: Math.max(1, current.page - 1) }))} disabled={filters.page <= 1}>Previous</button><span> Page {filters.page} </span><button type="button" onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} disabled={reports.length < filters.limit}>Next</button></div>
     <span className="sr-only">{concerns.length} concerns currently loaded after the last promotion.</span>
   </section>
