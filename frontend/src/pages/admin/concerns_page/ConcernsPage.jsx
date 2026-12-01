@@ -6,6 +6,17 @@ import { useAuth } from '../../../hooks/useAuth'
 import { statusLabel } from '../../../utils/status'
 import './ConcernsPage.css'
 
+const formatConcernId = (value) => {
+  if (value === null || value === undefined || String(value).trim() === '') return '—'
+
+  const identifier = String(value).trim()
+  const numericId = identifier.match(/^[RC]-?(\d+)$/i)
+  if (numericId) return `C-${numericId[1].padStart(6, '0')}`
+  if (/^\d+$/.test(identifier)) return `C-${identifier.padStart(6, '0')}`
+
+  return identifier.replace(/^R(?=-|\d)/i, 'C')
+}
+
 const ConcernsPage = () => {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -233,7 +244,7 @@ const ConcernsPage = () => {
             <aside className="concern-detail-sidebar" aria-label="Concern information">
               <h2>Concern Details</h2>
               <dl>
-                <div><dt>Concern Tag:</dt><dd>{selected.reference_code || selected.id || '—'}</dd></div>
+                <div><dt>Concern ID:</dt><dd>{formatConcernId(selected.reference_code || selected.id)}</dd></div>
                 <div><dt>Status:</dt><dd>{statusLabel(selected.status)}</dd></div>
                 <div><dt>Category:</dt><dd>{selected.category || '—'}</dd></div>
                 <div><dt>Time Submitted:</dt><dd>{formatDate(selected.created_at)}</dd></div>
