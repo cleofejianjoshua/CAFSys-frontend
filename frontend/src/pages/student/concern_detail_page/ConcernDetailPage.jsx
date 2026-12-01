@@ -1,8 +1,55 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp } from 'lucide-react'
 import concernService from '../../../services/concernService'
+import { statusLabel } from '../../../utils/status'
+import { sampleConcerns } from '../student_concerns_page/concernsSampleData'
+import '../student_concerns_page/StudentConcernsPage.css'
 import './ConcernDetailPage.css'
+
+const mapSampleConcernToDetail = (sample) => ({
+  concern: {
+    id: sample.id,
+    reference_code: sample.tag,
+    title: sample.title,
+    description: sample.description,
+    status: sample.status,
+    category: sample.category,
+    total_votes: sample.voteCount,
+    report_count: sample.reportCount ?? 0,
+    current_user_vote:
+      sample.userVoted === 'up'
+        ? 'upvote'
+        : sample.userVoted === 'down'
+          ? 'downvote'
+          : null,
+    created_at: sample.timeSubmitted || sample.date,
+    resolution_due: sample.resolutionDue || null,
+  },
+  attachments: sample.attachments || [],
+  responses: (sample.updates || []).map((u) => ({
+    id: u.id,
+    title: u.title,
+    response_text: u.message,
+    author: u.author,
+    created_at: u.timestamp,
+  })),
+  isSampleData: true,
+})
+
+const formatDate = (value) => {
+  if (!value) return '—'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString([], {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+}
 
 const ConcernDetailPage = () => {
   const { id } = useParams()
@@ -11,35 +58,263 @@ const ConcernDetailPage = () => {
   const [errorMsg, setErrorMsg] = useState(null)
   const [voting, setVoting] = useState(false)
 
-  const load = async () => {
-    try { setLoading(true); setErrorMsg(null); setData(await concernService.get(id)) }
-    catch (error) { setErrorMsg(error.message || 'Unable to load this concern.') }
-    finally { setLoading(false) }
-  }
-  useEffect(() => { load() }, [id])
+  useEffect(() => {
+    let active = true
+
+    const load = async () => {
+      try {
+        setLoading(true)
+        setErrorMsg(null)
+        const result = await concernService.get(id)
+        if (active) {
+          setData(result)
+        }
+      } catch (error) {
+        const fallback =
+          sampleConcerns.find((item) => String(item.id) === String(id)) ||
+          sampleConcerns[0]
+
+        if (active) {
+          if (fallback && (!error.status || error.status === 404)) {
+            setData(mapSampleConcernToDetail(fallback))
+          } else {
+            setErrorMsg(error.message || 'Unable to load this concern.')
+          }
+        }
+      } finally {
+        if (active) {
+          setLoading(false)
+        }
+      }
+    }
+
+    load()
+    return () => {
+      active = false
+    }
+  }, [id])
 
   const handleVote = async (vote) => {
+    if (!data?.concern) return
+
+    const current = data.concern.current_user_vote
+
+    if (data.isSampleData) {
+      let nextVotes = data.concern.total_votes
+      let nextVote = null
+
+      if (current === vote) {
+        nextVotes += vote === 'upvote' ? -1 : 1
+        nextVote = null
+      } else if (current) {
+        nextVotes += vote === 'upvote' ? 2 : -2
+        nextVote = vote
+      } else {
+        nextVotes += vote === 'upvote' ? 1 : -1
+        nextVote = vote
+      }
+
+      setData((currentData) => ({
+        ...currentData,
+        concern: {
+          ...currentData.concern,
+          total_votes: nextVotes,
+          current_user_vote: nextVote,
+        },
+      }))
+      return
+    }
+
     try {
       setVoting(true)
-      const current = data.concern.current_user_vote
-      const result = current === vote ? await concernService.removeVote(id) : await concernService.vote(id, vote)
-      setData((currentData) => ({ ...currentData, concern: { ...currentData.concern, ...result.vote } }))
-    } catch (error) { setErrorMsg(error.message || 'Unable to update vote.') }
-    finally { setVoting(false) }
+      const result =
+        current === vote
+          ? await concernService.removeVote(id)
+          : await concernService.vote(id, vote)
+      setData((currentData) => ({
+        ...currentData,
+        concern: { ...currentData.concern, ...result.vote },
+      }))
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to update vote.')
+    } finally {
+      setVoting(false)
+    }
   }
 
-  if (loading) return <main className="concerns-page-container"><p>Loading concern...</p></main>
-  if (errorMsg && !data) return <main className="concerns-page-container"><p role="alert">{errorMsg}</p></main>
-  if (!data?.concern) return <main className="concerns-page-container"><p>Concern not found.</p></main>
+  if (loading) {
+    return (
+      <div className="concerns-page-wrapper">
+        <main className="concerns-page-container">
+          <p>Loading concern...</p>
+        </main>
+      </div>
+    )
+  }
+
+  if (errorMsg && !data) {
+    return (
+      <div className="concerns-page-wrapper">
+        <main className="concerns-page-container">
+          <p role="alert">{errorMsg}</p>
+        </main>
+      </div>
+    )
+  }
+
+  if (!data?.concern) {
+    return (
+      <div className="concerns-page-wrapper">
+        <main className="concerns-page-container">
+          <p>Concern not found.</p>
+        </main>
+      </div>
+    )
+  }
+
   const { concern, attachments = [], responses = [] } = data
   const vote = concern.current_user_vote
 
-  return <main className="concerns-page-container"><Link to="/student/concerns" className="concern-back-btn"><ArrowLeft size={16} /> Back to Concerns</Link><h1 className="concern-detail-title">{concern.title}</h1><p className="concern-detail-label">Concern Details</p>{errorMsg && <p role="alert">{errorMsg}</p>}
-    <div className="concern-summary-box"><div className="vote-widget" aria-label="Vote on concern"><button type="button" disabled={voting} onClick={() => handleVote('upvote')} className={vote === 'upvote' ? 'active-up' : ''}><ChevronUp size={20} /></button><span className="vote-count">{concern.total_votes}</span><button type="button" disabled={voting} onClick={() => handleVote('downvote')} className={vote === 'downvote' ? 'active-down' : ''}><ChevronDown size={20} /></button></div><p className="concern-summary-text">{concern.description}</p></div>
-    <p>Status: {concern.status}</p><p>Category: {concern.category}</p>
-    {attachments.length > 0 && <section><h2>Attachments</h2><ul>{attachments.map((item) => <li key={item.id}>{item.original_name}</li>)}</ul></section>}
-    <section><h2>Concern Updates</h2>{responses.length === 0 ? <p>No official responses have been posted.</p> : <ul>{responses.map((item) => <li key={item.id}><strong>{item.response_text}</strong> — {item.created_at}</li>)}</ul>}</section>
-  </main>
+  return (
+    <div className="concerns-page-wrapper">
+      <section className="concerns-page-container" aria-labelledby="student-concern-title">
+        <div className="concern-detail-layout">
+          <main className="concern-detail-main">
+            <div className="concern-detail-heading">
+              <Link to="/student/concerns" className="concern-back-link">
+                Concern Board
+              </Link>
+              <span>/</span>
+              <span>Concern Details</span>
+            </div>
+
+            <h1 id="student-concern-title" className="concern-detail-title">
+              {concern.title}
+            </h1>
+
+            {errorMsg && <p role="alert">{errorMsg}</p>}
+
+            <section className="concern-description-section" aria-label="Concern description">
+              <div className="vote-widget" aria-label="Vote on concern">
+                <button
+                  type="button"
+                  disabled={voting}
+                  onClick={() => handleVote('upvote')}
+                  className={`vote-btn ${vote === 'upvote' ? 'active-up' : ''}`}
+                  aria-label="Upvote concern"
+                >
+                  <ChevronUp size={16} />
+                </button>
+                <span className="vote-count">{concern.total_votes ?? 0}</span>
+                <button
+                  type="button"
+                  disabled={voting}
+                  onClick={() => handleVote('downvote')}
+                  className={`vote-btn ${vote === 'downvote' ? 'active-down' : ''}`}
+                  aria-label="Downvote concern"
+                >
+                  <ChevronDown size={16} />
+                </button>
+              </div>
+              <p className="concern-summary-text">
+                {concern.description || 'No description provided.'}
+              </p>
+            </section>
+
+            <section className="concern-updates" aria-labelledby="concern-updates-heading">
+              <h2 id="concern-updates-heading" className="concern-section-heading">
+                Concern Updates
+              </h2>
+
+              <div className="concern-stepper-list">
+                {responses.map((item, index) => (
+                  <article key={item.id ?? index} className="stepper-item">
+                    <div className="stepper-line" aria-hidden="true" />
+                    <div className="stepper-circle" aria-hidden="true" />
+                    <div className="stepper-card">
+                      <h3 className="stepper-card-title">
+                        {item.title || item.responder_name || 'Official Department Response Update'}
+                      </h3>
+                      <p className="stepper-card-meta">
+                        {formatDate(item.created_at || item.updated_at)}
+                      </p>
+                      {(item.response_text || item.response || item.description) && (
+                        <p className="stepper-card-msg">
+                          {item.response_text || item.response || item.description}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                ))}
+
+                <article className="stepper-item">
+                  <div className="stepper-circle" aria-hidden="true" />
+                  <div className="stepper-card">
+                    <h3 className="stepper-card-title">Concern Submitted</h3>
+                    <p className="stepper-card-meta">{formatDate(concern.created_at)}</p>
+                    <p className="stepper-card-msg">Submitted to the department</p>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            {attachments.length > 0 && (
+              <section className="concern-attachments" aria-labelledby="concern-attachments-heading">
+                <h2 id="concern-attachments-heading" className="concern-section-heading">
+                  Attachments
+                </h2>
+                <ul>
+                  {attachments.map((item, index) => (
+                    <li key={item.id ?? index}>
+                      {item.original_name || item.name || `Attachment ${index + 1}`}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </main>
+
+          <aside className="concern-sidebar-meta" aria-label="Concern information">
+            <h2 className="concern-sidebar-heading">Concern Details</h2>
+            <dl className="concern-sidebar-list">
+              <div className="concern-meta-item">
+                <dt className="concern-meta-label">Concern Tag:</dt>
+                <dd className="concern-meta-value">
+                  {concern.reference_code || concern.tag || concern.id || '—'}
+                </dd>
+              </div>
+              <div className="concern-meta-item">
+                <dt className="concern-meta-label">Status:</dt>
+                <dd className="concern-meta-value">{statusLabel(concern.status)}</dd>
+              </div>
+              <div className="concern-meta-item">
+                <dt className="concern-meta-label">Category:</dt>
+                <dd className="concern-meta-value">{concern.category || '—'}</dd>
+              </div>
+              <div className="concern-meta-item">
+                <dt className="concern-meta-label">Time Submitted:</dt>
+                <dd className="concern-meta-value">{formatDate(concern.created_at)}</dd>
+              </div>
+              <div className="concern-meta-item">
+                <dt className="concern-meta-label">Resolution Due:</dt>
+                <dd className="concern-meta-value">
+                  {formatDate(concern.resolution_due || concern.due_date)}
+                </dd>
+              </div>
+              <div className="concern-meta-item">
+                <dt className="concern-meta-label">Votes:</dt>
+                <dd className="concern-meta-value">{concern.total_votes ?? 0}</dd>
+              </div>
+              <div className="concern-meta-item">
+                <dt className="concern-meta-label">Similar Individual Reports:</dt>
+                <dd className="concern-meta-value">{concern.report_count ?? 0}</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </section>
+    </div>
+  )
 }
 
 export default ConcernDetailPage
