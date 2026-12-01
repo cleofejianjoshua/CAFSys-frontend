@@ -34,18 +34,36 @@ export const StudentConcernsPage = () => {
     try {
       setLoading(true)
       const response = await concernService.list({ limit: 100 })
-      const mapped = (response.concerns || []).map((item) => ({
-        id: item.id,
-        title: item.title,
-        description: item.description,
-        category: item.category,
-        status: statusLabel(item.status),
-        voteCount: item.total_votes ?? 0,
-        currentUserVote: item.current_user_vote || null,
-        reportCount: item.report_count ?? 0,
-        date: item.created_at,
-        officialResponse: item.official_response,
-      }))
+      const baseConcerns = response.concerns || []
+      const detailedResults = await Promise.allSettled(
+        baseConcerns.map((item) => concernService.get(item.id))
+      )
+      const mapped = baseConcerns.map((item, index) => {
+        const detailResult = detailedResults[index]
+        const detailConcern =
+          detailResult?.status === 'fulfilled'
+            ? detailResult.value?.concern || item
+            : item
+
+        return {
+          id: detailConcern.id ?? item.id,
+          title: detailConcern.title ?? item.title,
+          description: detailConcern.description ?? item.description,
+          category: detailConcern.category ?? item.category,
+          status: statusLabel(detailConcern.status ?? item.status),
+          voteCount:
+            detailConcern.total_votes ??
+            item.total_votes ??
+            item.upvotes ??
+            0,
+          currentUserVote:
+            detailConcern.current_user_vote ?? item.current_user_vote ?? null,
+          reportCount: detailConcern.report_count ?? item.report_count ?? 0,
+          date: detailConcern.created_at ?? item.created_at,
+          officialResponse:
+            detailConcern.official_response ?? item.official_response,
+        }
+      })
       setConcerns(mapped)
       setErrorMsg(null)
     } catch (error) {
