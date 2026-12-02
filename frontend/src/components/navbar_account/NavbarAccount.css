@@ -33,14 +33,14 @@
 }
 
 .portal-navbar-account-role {
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .portal-navbar-account-email {
   max-width: 9.5rem;
   overflow: hidden;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
