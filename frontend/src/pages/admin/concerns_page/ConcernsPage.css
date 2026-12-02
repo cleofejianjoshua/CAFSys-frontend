@@ -278,7 +278,6 @@
 }
 
 .concern-detail-layout {
-  margin: 0 auto;
   align-items: flex-start;
   gap: 2.5rem;
 }
@@ -286,6 +285,7 @@
 .concern-detail-main {
   min-width: 0;
   flex: 1;
+  overflow: hidden;
 }
 
 .concern-detail-heading {
@@ -553,7 +553,7 @@
 }
 
 .concern-detail-sidebar h2 {
-  margin: 0 0 1.15rem 0;
+  margin: 0;
   color: #2b3e83;
   font-size: 1.4rem;
   font-weight: 800;
