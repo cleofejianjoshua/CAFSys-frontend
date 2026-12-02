@@ -550,10 +550,11 @@
   width: 320px;
   flex: 0 0 320px;
   padding-top: 2.25rem;
+  overflow-y: hidden;
 }
 
 .concern-detail-sidebar h2 {
-  margin: 0;
+  margin: 0 0 1.15rem 0;
   color: #2b3e83;
   font-size: 1.4rem;
   font-weight: 800;
