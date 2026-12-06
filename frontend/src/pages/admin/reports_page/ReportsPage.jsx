@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { X } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import './ReportsPage.css'
 
@@ -12,6 +13,25 @@ const normalizeColumnName = (column) => column
 const formatColumnTitle = (column) => normalizeColumnName(column)
   .replace(/\b\w/g, (letter) => letter.toUpperCase())
   .replace(/\bId\b/g, 'ID')
+
+const formatReportValue = (column, value) => {
+  if (value == null) return ''
+
+  if (normalizeColumnName(column).toLowerCase() === 'created at') {
+    const date = new Date(value)
+    if (!Number.isNaN(date.getTime())) {
+      return date.toLocaleString([], {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      })
+    }
+  }
+
+  return String(value)
+}
 
 const isRedundantReportColumn = (column) => (
   [
@@ -52,7 +72,21 @@ const ReportsPage = () => {
 
   useEffect(() => { loadReports() }, [filters])
 
+  useEffect(() => {
+    if (!showConcernForm) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' && !creating) setShowConcernForm(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showConcernForm, creating])
+
   const update = (name) => (event) => setFilters((current) => ({ ...current, [name]: event.target.value, page: 1 }))
+
+  const closeConcernForm = () => {
+    if (!creating) setShowConcernForm(false)
+  }
 
   const exportCsv = async () => {
     try {
@@ -117,23 +151,57 @@ const ReportsPage = () => {
         <button type="button" onClick={() => setShowConcernForm(true)} disabled={selectedReportIds.length === 0}>Create Concern</button>
       </div>
     </header>
-    {errorMsg && <p role="alert">{errorMsg}</p>}
+    {errorMsg && !showConcernForm && <p role="alert">{errorMsg}</p>}
 
-    {showConcernForm && <form className="reports-concern-form" onSubmit={createConcern}>
-      <h2>Create Concern from {selectedReportIds.length} report{selectedReportIds.length === 1 ? '' : 's'}</h2>
-      <p>Leave fields blank to copy category, title, and description from the first selected report.</p>
-      <label htmlFor="reports-concern-category">Category (optional)
-        <input id="reports-concern-category" placeholder="e.g., Facilities" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} />
-      </label>
-      <label htmlFor="reports-concern-title">Title (optional)
-        <input id="reports-concern-title" placeholder="e.g., Classroom air conditioning concerns" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
-      </label>
-      <label htmlFor="reports-concern-description">Description (optional)
-        <textarea id="reports-concern-description" placeholder="e.g., The air conditioning in Room 204 is not working." value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
-      </label>
-      <button type="submit" disabled={creating}>{creating ? 'Creating...' : 'Create Concern'}</button>
-      <button type="button" onClick={() => setShowConcernForm(false)} disabled={creating}>Cancel</button>
-    </form>}
+    {showConcernForm && (
+      <div
+        className="reports-concern-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reports-concern-title"
+        aria-describedby="reports-concern-help"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeConcernForm()
+        }}
+      >
+        <form className="reports-concern-form" onSubmit={createConcern}>
+          <header className="reports-concern-modal-header">
+            <div>
+              <h2 id="reports-concern-title">Create a concern</h2>
+              <p id="reports-concern-help">
+                Create a concern from {selectedReportIds.length} selected report{selectedReportIds.length === 1 ? '' : 's'}.
+                Leave fields blank to use details from the first report.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="reports-concern-close"
+              onClick={closeConcernForm}
+              disabled={creating}
+              aria-label="Close dialog"
+            >
+              <X size={20} />
+            </button>
+          </header>
+          {errorMsg && <p className="reports-concern-error" role="alert">{errorMsg}</p>}
+          <label htmlFor="reports-concern-category">Category (optional)
+            <input id="reports-concern-category" autoFocus placeholder="e.g., Facilities" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} />
+          </label>
+          <label htmlFor="reports-concern-title-input">Title (optional)
+            <input id="reports-concern-title-input" placeholder="e.g., Classroom air conditioning concerns" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
+          </label>
+          <label htmlFor="reports-concern-description">Description (optional)
+            <textarea id="reports-concern-description" placeholder="e.g., The air conditioning in Room 204 is not working." value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
+          </label>
+          <div className="reports-concern-modal-actions">
+            <button type="button" className="reports-concern-secondary" onClick={closeConcernForm} disabled={creating}>Cancel</button>
+            <button type="submit" className="reports-concern-primary" disabled={creating}>
+              {creating ? 'Creating...' : 'Create Concern'}
+            </button>
+          </div>
+        </form>
+      </div>
+    )}
 
     <div className="reports-filters">
       <label htmlFor="reports-search">Search reports
@@ -172,7 +240,7 @@ const ReportsPage = () => {
     </div>
     {loading ? <p>Loading reports...</p> : <div className="reports-table-scroll"><table className="reports-table"><thead><tr><th scope="col">Select</th>{visibleColumns.map((column) => <th key={column} scope="col">{formatColumnTitle(column)}</th>)}</tr></thead><tbody>{reports.map((report, index) => {
       const id = report.id ?? index
-      return <tr key={id}><td><input type="checkbox" aria-label={`Select report ${id}`} checked={selectedReportIds.includes(id)} onChange={() => toggleReport(id)} /></td>{visibleColumns.map((column) => <td key={column}>{String(report[column] ?? '')}</td>)}</tr>
+      return <tr key={id}><td><input type="checkbox" aria-label={`Select report ${id}`} checked={selectedReportIds.includes(id)} onChange={() => toggleReport(id)} /></td>{visibleColumns.map((column) => <td key={column}>{formatReportValue(column, report[column])}</td>)}</tr>
     })}{reports.length === 0 && <tr><td colSpan={Math.max(visibleColumns.length + 1, 1)}>No reports returned by the backend.</td></tr>}</tbody></table></div>}
     <div><button type="button" onClick={() => setFilters((current) => ({ ...current, page: Math.max(1, current.page - 1) }))} disabled={filters.page <= 1}>Previous</button><span> Page {filters.page} </span><button type="button" onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} disabled={reports.length < filters.limit}>Next</button></div>
     <span className="sr-only">{concerns.length} concerns currently loaded after the last promotion.</span>

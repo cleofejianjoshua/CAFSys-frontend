@@ -43,42 +43,173 @@
   gap: 0.75rem;
 }
 
-.reports-concern-form {
-  display: grid;
-  gap: 0.75rem;
-  max-width: 720px;
-  margin: 0 auto 1.5rem;
-  padding: 1rem;
-  border: 1px solid #cbd3e4;
-  border-radius: 8px;
-  background: #fff;
+.reports-concern-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 1.25rem;
+  background: rgb(15 23 42 / 55%);
+  backdrop-filter: blur(3px);
 }
 
-.reports-concern-form h2,
-.reports-concern-form p {
+.reports-concern-form {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-xl);
+}
+
+.reports-concern-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.25rem;
+}
+
+.reports-concern-modal-header h2 {
+  margin: 0 0 0.4rem;
+  color: var(--color-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.reports-concern-modal-header p {
   margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.reports-concern-close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.reports-concern-close:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.reports-concern-close:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 .reports-concern-form label {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.4rem;
   color: var(--color-text-body);
-  font-size: 11px;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 
 .reports-concern-form input,
 .reports-concern-form textarea {
   width: 100%;
-  padding: 0.62rem 0.75rem;
-  border: 1px solid #cbd3e4;
-  border-radius: 6px;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--color-text-body);
   font: inherit;
+  font-size: 0.875rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.reports-concern-form input:focus,
+.reports-concern-form textarea:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(55 72 156 / 14%);
 }
 
 .reports-concern-form textarea {
   min-height: 7rem;
   resize: vertical;
+}
+
+.reports-concern-error {
+  margin: 0;
+  color: var(--status-danger);
+  font-size: 0.85rem;
+}
+
+.reports-concern-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+
+.reports-concern-modal-actions button {
+  min-height: 40px;
+  padding: 0.6rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.reports-concern-primary {
+  border-color: var(--color-primary) !important;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.reports-concern-primary:hover:not(:disabled) {
+  border-color: var(--color-primary-hover) !important;
+  background: var(--color-primary-hover);
+}
+
+.reports-concern-secondary {
+  border-color: var(--border-color) !important;
+  background: #fff;
+  color: var(--color-text-body);
+}
+
+.reports-concern-secondary:hover:not(:disabled) {
+  border-color: var(--color-primary) !important;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.reports-concern-modal-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.reports-concern-close:focus-visible,
+.reports-concern-modal-actions button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.reports-concern-form h2,
+.reports-concern-form p {
+  margin: 0;
 }
 
 .sr-only {
@@ -368,6 +499,23 @@
 
   .reports-filters {
     grid-template-columns: 1fr;
+  }
+
+  .reports-concern-overlay {
+    align-items: flex-start;
+    padding: 0.75rem;
+  }
+
+  .reports-concern-form {
+    padding: 1.15rem;
+  }
+
+  .reports-concern-modal-actions {
+    flex-direction: column-reverse;
+  }
+
+  .reports-concern-modal-actions button {
+    width: 100%;
   }
 
   .reports-pagination {
