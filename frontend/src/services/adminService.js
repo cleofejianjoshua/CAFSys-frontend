@@ -1,5 +1,9 @@
 import api from './api'
 
+const cleanReportParams = (params) => Object.fromEntries(
+  Object.entries(params).filter(([, value]) => value !== '' && value != null)
+)
+
 export const adminService = {
   async getDashboard(params = {}) {
     const response = await api.get('/admin/dashboard', { params })
@@ -27,10 +31,7 @@ export const adminService = {
   },
 
   async listReports(params = {}) {
-    const cleanParams = Object.fromEntries(
-      Object.entries(params).filter(([, value]) => value !== '' && value != null)
-    )
-    const response = await api.get('/admin/reports', { params: cleanParams })
+    const response = await api.get('/admin/reports', { params: cleanReportParams(params) })
     return response.data
   },
 
@@ -40,8 +41,11 @@ export const adminService = {
   },
 
   async exportReportsCsv(params = {}) {
+    const exportFilters = Object.fromEntries(
+      Object.entries(params).filter(([key]) => key !== 'page' && key !== 'limit')
+    )
     const response = await api.get('/admin/reports/export-csv', {
-      params,
+      params: cleanReportParams(exportFilters),
       responseType: 'blob',
     })
     return response.data
