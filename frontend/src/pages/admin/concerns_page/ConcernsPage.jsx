@@ -17,11 +17,14 @@ const formatConcernId = (value) => {
   return identifier.replace(/^R(?=-|\d)/i, 'C')
 }
 
+const getBackendConcernId = (concern) => concern?.concern_id ?? concern?.id
+
 const ConcernsPage = () => {
   const navigate = useNavigate()
   const { user } = useAuth()
   const { concernId } = useParams()
   const [concerns, setConcerns] = useState([])
+  const [concernsLoaded, setConcernsLoaded] = useState(false)
   const [selected, setSelected] = useState(null)
   const [responseText, setResponseText] = useState('')
   const [status, setStatus] = useState('')
@@ -42,6 +45,7 @@ const ConcernsPage = () => {
       setErrorMsg(error.message || 'Unable to load concerns.')
     } finally {
       setLoading(false)
+      setConcernsLoaded(true)
     }
   }
 
@@ -53,9 +57,22 @@ const ConcernsPage = () => {
   }, [])
 
   useEffect(() => {
-    if (concernId) openConcern(concernId)
-    else setSelected(null)
-  }, [concernId])
+    if (!concernId) {
+      setSelected(null)
+      return
+    }
+    if (!concernsLoaded) return
+
+    const requestedId = String(concernId).trim().toLowerCase()
+    const matchedConcern = concerns.find((item) => [
+      item.id,
+      item.concern_id,
+      item.reference_code,
+      formatConcernId(item.reference_code ?? item.id),
+    ].some((value) => String(value ?? '').trim().toLowerCase() === requestedId))
+
+    openConcern(getBackendConcernId(matchedConcern) ?? concernId)
+  }, [concernId, concernsLoaded])
 
   const openConcern = async (id) => {
     try {
@@ -65,7 +82,7 @@ const ConcernsPage = () => {
       setSelected(detail)
       setStatus(detail.status || '')
       setResponseText('')
-      if (!concernId) navigate(`/admin/concerns/${detail.id ?? id}`, { replace: false })
+      if (!concernId) navigate(`/admin/concerns/${getBackendConcernId(detail) ?? id}`, { replace: false })
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load concern details.')
     }
@@ -78,7 +95,7 @@ const ConcernsPage = () => {
       setSaving(true)
       setErrorMsg(null)
       const payload = { response: responseText.trim() }
-      await adminService.respondToConcern(selected.id, payload)
+      await adminService.respondToConcern(getBackendConcernId(selected), payload)
       const newResponse = {
         title: 'Official Department Response Update',
         response_text: payload.response,
@@ -108,7 +125,7 @@ const ConcernsPage = () => {
       setSavingStatus(true)
       setErrorMsg(null)
       const previousStatus = selected.status
-      await adminService.updateConcernStatus(selected.id, status)
+      await adminService.updateConcernStatus(getBackendConcernId(selected), status)
       const statusUpdate = {
         title: 'Status Updated',
         response_text: `Status changed from ${previousStatus ? statusLabel(previousStatus) : 'Unspecified'} to ${statusLabel(status)}. Updated by ${user?.email || 'Administrator'}.`,
@@ -285,7 +302,7 @@ const ConcernsPage = () => {
       ) : (
         <div className="concern-card-grid">
           {visibleConcerns.map((item) => (
-            <article className="admin-concern-card" key={item.id} onClick={() => navigate(`/admin/concerns/${item.id}`)}>
+            <article className="admin-concern-card" key={getBackendConcernId(item)} onClick={() => navigate(`/admin/concerns/${getBackendConcernId(item)}`)}>
               <div className="admin-concern-card-header">
                 <div className="admin-concern-vote">
                   <ChevronUp size={16} />
