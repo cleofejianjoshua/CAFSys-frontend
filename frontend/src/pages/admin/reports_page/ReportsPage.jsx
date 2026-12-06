@@ -147,8 +147,8 @@ const ReportsPage = () => {
     <header className="reports-page-header">
       <div><h1 id="admin-reports-title">Reports</h1><p className="reports-page-subtitle">Select reports to promote them into a public concern.</p></div>
       <div className="reports-page-controls">
-        <button type="button" onClick={exportCsv} disabled={loading}>Export CSV</button>
-        <button type="button" onClick={() => setShowConcernForm(true)} disabled={selectedReportIds.length === 0}>Create Concern</button>
+        <button type="button" className="reports-action-button reports-action-secondary" onClick={exportCsv} disabled={loading}>Export CSV</button>
+        <button type="button" className="reports-action-button reports-action-primary" onClick={() => setShowConcernForm(true)} disabled={selectedReportIds.length === 0}>Create Concern</button>
       </div>
     </header>
     {errorMsg && !showConcernForm && <p role="alert">{errorMsg}</p>}
@@ -242,7 +242,11 @@ const ReportsPage = () => {
       const id = report.id ?? index
       return <tr key={id}><td><input type="checkbox" aria-label={`Select report ${id}`} checked={selectedReportIds.includes(id)} onChange={() => toggleReport(id)} /></td>{visibleColumns.map((column) => <td key={column}>{formatReportValue(column, report[column])}</td>)}</tr>
     })}{reports.length === 0 && <tr><td colSpan={Math.max(visibleColumns.length + 1, 1)}>No reports returned by the backend.</td></tr>}</tbody></table></div>}
-    <div><button type="button" onClick={() => setFilters((current) => ({ ...current, page: Math.max(1, current.page - 1) }))} disabled={filters.page <= 1}>Previous</button><span> Page {filters.page} </span><button type="button" onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} disabled={reports.length < filters.limit}>Next</button></div>
+    <nav className="reports-pagination" aria-label="Reports pagination">
+      <button type="button" onClick={() => setFilters((current) => ({ ...current, page: Math.max(1, current.page - 1) }))} disabled={filters.page <= 1}>Previous</button>
+      <span>Page {filters.page}</span>
+      <button type="button" onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} disabled={reports.length < filters.limit}>Next</button>
+    </nav>
     <span className="sr-only">{concerns.length} concerns currently loaded after the last promotion.</span>
   </section>
 }
