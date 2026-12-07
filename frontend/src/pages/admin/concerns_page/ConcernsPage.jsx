@@ -22,6 +22,7 @@ const ConcernsPage = () => {
   const [savingStatus, setSavingStatus] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
   const [category, setCategory] = useState('All')
+  const [successMsg, setSuccessMsg] = useState('')
 
   const loadConcerns = async () => {
     try {
@@ -43,6 +44,12 @@ const ConcernsPage = () => {
     window.addEventListener('admin-concerns-updated', handleConcernsUpdated)
     return () => window.removeEventListener('admin-concerns-updated', handleConcernsUpdated)
   }, [])
+
+  useEffect(() => {
+    if (!successMsg) return undefined
+    const timeout = window.setTimeout(() => setSuccessMsg(''), 3000)
+    return () => window.clearTimeout(timeout)
+  }, [successMsg])
 
   useEffect(() => {
     if (!concernId) {
@@ -91,10 +98,21 @@ const ConcernsPage = () => {
       }
       setSelected((current) => current && ({
         ...current,
-        responses: [...(Array.isArray(current.responses) ? current.responses : []), newResponse],
+        responses: [newResponse, ...(Array.isArray(current.responses) ? current.responses : [])],
       }))
       setResponseText('')
+      setSuccessMsg('Response sent successfully.')
+      let refreshError = null
+      try {
+        const data = await adminService.getConcern(selected.id)
+        setSelected(data.concern || data)
+      } catch (error) {
+        refreshError = error
+      }
       await loadConcerns()
+      if (refreshError) {
+        setErrorMsg(`Response was sent, but updates could not be refreshed: ${refreshError.message || 'Unable to reload concern details.'}`)
+      }
     } catch (error) {
       setErrorMsg(error.message || 'Unable to save response.')
     } finally {
@@ -122,8 +140,9 @@ const ConcernsPage = () => {
       setSelected((current) => current && ({
         ...current,
         status,
-        responses: [...(Array.isArray(current.responses) ? current.responses : []), statusUpdate],
+        responses: [statusUpdate, ...(Array.isArray(current.responses) ? current.responses : [])],
       }))
+      setSuccessMsg(`Status updated to ${statusLabel(status)}.`)
       await loadConcerns()
     } catch (error) {
       setErrorMsg(error.message || 'Unable to update concern status.')
@@ -150,9 +169,16 @@ const ConcernsPage = () => {
     return Number.isNaN(date.getTime()) ? value : date.toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
   }
 
+  const sortedResponses = [...(Array.isArray(selected?.responses) ? selected.responses : [])].sort((a, b) => {
+    const aDate = new Date(a.created_at || a.updated_at || 0).getTime()
+    const bDate = new Date(b.created_at || b.updated_at || 0).getTime()
+    return (Number.isNaN(bDate) ? 0 : bDate) - (Number.isNaN(aDate) ? 0 : aDate)
+  })
+
   if (concernId) {
     return (
       <section className="admin-concerns-page concern-detail-page" aria-labelledby="selected-concern-title">
+        {successMsg && <div className="concerns-toast" role="status" aria-live="polite">{successMsg}</div>}
         {errorMsg && <p className="concerns-error" role="alert">{errorMsg}</p>}
         {!selected ? (
           <div className="concerns-detail-loading">{loading ? 'Loading concern details...' : 'Concern not found.'}</div>
@@ -215,7 +241,7 @@ const ConcernsPage = () => {
               <section className="concern-updates" aria-labelledby="concern-updates-title">
                 <h2 id="concern-updates-title">Concern Updates</h2>
                 <div className="concern-timeline">
-                  {(selected.responses || []).map((item, index) => (
+                  {sortedResponses.map((item, index) => (
                     <article className="timeline-item" key={item.id ?? index}>
                       <div className="timeline-marker" />
                       <div className="timeline-card">
