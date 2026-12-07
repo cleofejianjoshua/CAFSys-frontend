@@ -4,6 +4,7 @@ import './DashboardPage.css'
 import adminService from '../../../services/adminService'
 import { statusLabel } from '../../../utils/status'
 import { getConcernBackendId, getConcernPublicId } from '../../../utils/concernIds'
+import LoadingSkeleton from '../../../components/LoadingSkeleton'
 
 const formatDashboardDate = (value) => {
   if (!value) return '—'
@@ -24,29 +25,43 @@ const DashboardPage = () => {
   const [stats, setStats] = useState([])
   const [concerns, setConcerns] = useState([])
   const [errorMsg, setErrorMsg] = useState(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    adminService.getDashboard({ limit: 10 }).then((data) => {
-      setStats([
-        { label: 'Total', count: data.stats.total, latest: 'View all concerns' },
-        { label: 'Pending', count: data.stats.pending, latest: 'Waiting for review' },
-        { label: 'Ongoing', count: data.stats.ongoing, latest: 'Currently in progress' },
-        { label: 'Resolved', count: data.stats.resolved, latest: 'Completed concerns' },
-        { label: 'Overdue', count: data.stats.overdue, latest: 'Overdue concerns' },
-      ])
-      setConcerns((data.recentConcerns || []).map((concern) => ({
-        id: getConcernBackendId(concern),
-        publicId: getConcernPublicId(concern),
-        status: concern.status,
-        title: concern.title,
-        category: concern.category,
-        totalVotes: concern.total_votes,
-        reports: concern.report_count,
-        up: concern.upvotes,
-        down: concern.downvotes,
-        created: concern.created_at,
-      })))
-    }).catch((error) => setErrorMsg(error.message || 'Unable to load dashboard.'))
+    let active = true
+
+    const loadDashboard = async () => {
+      try {
+        const data = await adminService.getDashboard({ limit: 10 })
+        if (!active) return
+        setStats([
+          { label: 'Total', count: data.stats.total, latest: 'View all concerns' },
+          { label: 'Pending', count: data.stats.pending, latest: 'Waiting for review' },
+          { label: 'Ongoing', count: data.stats.ongoing, latest: 'Currently in progress' },
+          { label: 'Resolved', count: data.stats.resolved, latest: 'Completed concerns' },
+          { label: 'Overdue', count: data.stats.overdue, latest: 'Overdue concerns' },
+        ])
+        setConcerns((data.recentConcerns || []).map((concern) => ({
+          id: getConcernBackendId(concern),
+          publicId: getConcernPublicId(concern),
+          status: concern.status,
+          title: concern.title,
+          category: concern.category,
+          totalVotes: concern.total_votes,
+          reports: concern.report_count,
+          up: concern.upvotes,
+          down: concern.downvotes,
+          created: concern.created_at,
+        })))
+      } catch (error) {
+        if (active) setErrorMsg(error.message || 'Unable to load dashboard.')
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+
+    loadDashboard()
+    return () => { active = false }
   }, [])
 
   const visible = concerns.filter(
@@ -59,8 +74,14 @@ const DashboardPage = () => {
       <p className="dashboard-page-subtitle">Overview of student concerns and department activity.</p>
       {errorMsg && <p role="alert">{errorMsg}</p>}
 
-      <div className="dashboard-stats-row">
-        {stats.map((s) => (
+      <div className="dashboard-stats-row" role={loading ? 'status' : undefined} aria-label={loading ? 'Loading dashboard statistics' : undefined}>
+        {loading ? Array.from({ length: 5 }, (_, index) => (
+          <div className="dashboard-stat-card dashboard-skeleton-card" key={index} aria-hidden="true">
+            <LoadingSkeleton className="dashboard-skeleton-label" />
+            <LoadingSkeleton className="dashboard-skeleton-count" />
+            <LoadingSkeleton className="dashboard-skeleton-note" />
+          </div>
+        )) : stats.map((s) => (
           <div className="dashboard-stat-card" key={s.label}>
             <div className="dashboard-stat-top">
               <span>{s.label.toUpperCase()}</span>
@@ -93,7 +114,7 @@ const DashboardPage = () => {
         </div>
       </div>
 
-      <div className="dashboard-table-box">
+      <div className="dashboard-table-box" aria-busy={loading}>
         <table>
           <thead>
             <tr>
@@ -107,7 +128,13 @@ const DashboardPage = () => {
             </tr>
           </thead>
           <tbody>
-            {visible.map((c) => (
+            {loading ? Array.from({ length: 6 }, (_, row) => (
+              <tr key={`skeleton-${row}`} aria-hidden="true">
+                {Array.from({ length: 7 }, (_, column) => (
+                  <td key={column}><LoadingSkeleton className={`dashboard-skeleton-cell dashboard-skeleton-cell-${column}`} /></td>
+                ))}
+              </tr>
+            )) : visible.map((c) => (
               <tr key={c.id}>
                 <td>{c.publicId || '—'}</td>
                 <td>{statusLabel(c.status)}</td>
@@ -120,7 +147,7 @@ const DashboardPage = () => {
                 <td>{formatDashboardDate(c.created)}</td>
               </tr>
             ))}
-            {visible.length === 0 && (
+            {!loading && visible.length === 0 && (
               <tr>
                 <td colSpan="7" className="dashboard-empty">
                   No concerns in this category yet.

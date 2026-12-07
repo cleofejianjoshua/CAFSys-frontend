@@ -58,6 +58,33 @@
   transform: translateY(-2px);
 }
 
+.dashboard-skeleton-card {
+  cursor: default;
+}
+
+.dashboard-skeleton-card:hover {
+  box-shadow: var(--shadow-sm);
+  transform: none;
+}
+
+.dashboard-skeleton-label {
+  width: 52%;
+  height: 12px;
+  margin: 0 auto;
+}
+
+.dashboard-skeleton-count {
+  width: 42%;
+  height: 36px;
+  margin: 0.8rem auto;
+}
+
+.dashboard-skeleton-note {
+  width: 78%;
+  height: 12px;
+  margin: 0 auto;
+}
+
 .dashboard-stat-top {
   display: flex;
   align-items: center;
@@ -199,6 +226,28 @@
 
 .dashboard-table-box tbody tr:hover {
   background: #f8f9fd;
+}
+
+.dashboard-skeleton-cell {
+  width: 72%;
+  height: 14px;
+  margin: 0 auto;
+}
+
+.dashboard-skeleton-cell-2 {
+  width: 88%;
+}
+
+.dashboard-skeleton-cell-4 {
+  width: 52%;
+}
+
+.dashboard-skeleton-cell-5 {
+  width: 90%;
+}
+
+.dashboard-skeleton-cell-6 {
+  width: 84%;
 }
 
 .dashboard-table-box td a {

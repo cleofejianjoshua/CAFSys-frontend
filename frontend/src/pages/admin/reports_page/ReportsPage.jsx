@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { ChevronDown, ChevronRight, X } from 'lucide-react'
 import adminService from '../../../services/adminService'
+import LoadingSkeleton from '../../../components/LoadingSkeleton'
 import './ReportsPage.css'
 
 const EMPTY_FORM = { category: '', title: '', description: '' }
@@ -144,7 +145,7 @@ const ReportsPage = () => {
   const sortOptions = [...new Set([...visibleColumns, filters.sortBy]
     .filter((column) => column && !isRedundantReportColumn(column)))]
 
-  return <section className="reports-page" aria-labelledby="admin-reports-title">
+  return <section className="reports-page" aria-labelledby="admin-reports-title" aria-busy={loading}>
     <header className="reports-page-header">
       <div><h1 id="admin-reports-title">Reports</h1><p className="reports-page-subtitle">Select reports to promote them into a public concern.</p></div>
       <div className="reports-page-controls">
@@ -247,7 +248,24 @@ const ReportsPage = () => {
         </select>
       </label>
     </div>
-    {loading ? <p>Loading reports...</p> : (
+    {loading ? (
+      <div className="reports-table-scroll reports-loading-skeleton" role="status" aria-label="Loading reports">
+        <table className="reports-table" aria-hidden="true">
+          <thead>
+            <tr>{Array.from({ length: 6 }, (_, index) => <th key={index}><LoadingSkeleton className="reports-skeleton-header" /></th>)}</tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: 6 }, (_, row) => (
+              <tr key={row}>
+                {Array.from({ length: 6 }, (_, column) => (
+                  <td key={column}><LoadingSkeleton className={`reports-skeleton-cell reports-skeleton-cell-${column}`} /></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
       <div className="reports-table-scroll">
         <table className="reports-table">
           <thead>

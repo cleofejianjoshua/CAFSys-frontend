@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react'
 import concernService from '../../../services/concernService'
 import { statusLabel } from '../../../utils/status'
 import { getConcernPublicId } from '../../../utils/concernIds'
+import LoadingSkeleton from '../../../components/LoadingSkeleton'
 import { sampleConcerns } from '../student_concerns_page/concernsSampleData'
 import '../student_concerns_page/StudentConcernsPage.css'
 import './ConcernDetailPage.css'
@@ -232,9 +233,50 @@ const ConcernDetailPage = () => {
   if (loading) {
     return (
       <div className="concerns-page-wrapper">
-        <main className="concerns-page-container">
-          <p>Loading concern...</p>
-        </main>
+        <div className="concerns-page-container">
+          <section className="student-detail-skeleton" role="status" aria-label="Loading concern details">
+            <div className="concern-detail-layout" aria-hidden="true">
+              <main className="concern-detail-main">
+                <LoadingSkeleton className="student-skeleton-breadcrumb" />
+                <LoadingSkeleton className="student-skeleton-title" />
+                <section className="concern-description-section">
+                  <LoadingSkeleton className="student-skeleton-vote" />
+                  <div className="student-skeleton-description">
+                    <LoadingSkeleton />
+                    <LoadingSkeleton />
+                    <LoadingSkeleton className="student-skeleton-short-line" />
+                  </div>
+                </section>
+                <section className="concern-updates">
+                  <LoadingSkeleton className="student-skeleton-section-title" />
+                  <div className="concern-stepper-list">
+                    {Array.from({ length: 3 }, (_, index) => (
+                      <div className="stepper-item student-skeleton-stepper" key={index}>
+                        <div className="stepper-line" aria-hidden="true" />
+                        <div className="stepper-circle" aria-hidden="true" />
+                        <div className="stepper-card">
+                          <LoadingSkeleton className="student-skeleton-update-title" />
+                          <LoadingSkeleton className="student-skeleton-update-line" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </main>
+              <aside className="concern-sidebar-meta">
+                <LoadingSkeleton className="student-skeleton-sidebar-title" />
+                <div className="student-skeleton-sidebar-fields">
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <div key={index}>
+                      <LoadingSkeleton className="student-skeleton-sidebar-label" />
+                      <LoadingSkeleton className="student-skeleton-sidebar-value" />
+                    </div>
+                  ))}
+                </div>
+              </aside>
+            </div>
+          </section>
+        </div>
       </div>
     )
   }

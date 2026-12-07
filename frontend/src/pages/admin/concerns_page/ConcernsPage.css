@@ -266,6 +266,158 @@
   font-size: 13px;
 }
 
+.concern-card-grid-skeleton {
+  pointer-events: none;
+}
+
+.concern-skeleton-card {
+  cursor: default;
+}
+
+.concern-skeleton-card:hover {
+  transform: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.concern-skeleton-card-vote {
+  width: 42px;
+  height: 72px;
+  flex: 0 0 42px;
+}
+
+.concern-skeleton-card-title {
+  width: 78%;
+  height: 22px;
+  margin-top: 0.2rem;
+}
+
+.concern-skeleton-card-description {
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.concern-skeleton-card-description .loading-skeleton {
+  width: 100%;
+  height: 13px;
+}
+
+.concern-skeleton-card-description .concern-skeleton-short-line {
+  width: 58%;
+}
+
+.concern-skeleton-card-meta {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.concern-skeleton-card-meta .loading-skeleton {
+  width: 92px;
+  height: 24px;
+}
+
+.concern-skeleton-card-meta .loading-skeleton:last-child {
+  width: 74px;
+}
+
+.concern-detail-skeleton {
+  width: 100%;
+}
+
+.concern-detail-skeleton .concern-detail-layout {
+  display: flex;
+}
+
+.concern-skeleton-breadcrumb {
+  width: 165px;
+  height: 14px;
+  margin-bottom: 0.8rem;
+}
+
+.concern-skeleton-title {
+  width: 68%;
+  height: 38px;
+  margin-bottom: 1.25rem;
+}
+
+.concern-skeleton-description {
+  align-items: center;
+}
+
+.concern-skeleton-vote {
+  width: 42px;
+  height: 86px;
+  flex: 0 0 42px;
+}
+
+.concern-skeleton-description-lines {
+  display: grid;
+  flex: 1;
+  gap: 0.7rem;
+  padding: 0.5rem 0;
+}
+
+.concern-skeleton-description-lines .loading-skeleton {
+  height: 14px;
+}
+
+.concern-skeleton-short-line {
+  width: 62%;
+}
+
+.concern-skeleton-section-title {
+  width: 210px;
+  height: 27px;
+  margin-bottom: 1.25rem;
+}
+
+.concern-skeleton-timeline .timeline-marker {
+  border: 0;
+  background: #e8ecf4;
+}
+
+.concern-skeleton-timeline .timeline-card {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.concern-skeleton-update-title {
+  width: 58%;
+  height: 17px;
+}
+
+.concern-skeleton-update-line {
+  width: 86%;
+  height: 13px;
+}
+
+.concern-skeleton-sidebar-title {
+  width: 72%;
+  height: 24px;
+  margin-bottom: 1.2rem;
+}
+
+.concern-skeleton-sidebar-fields {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.concern-skeleton-sidebar-fields > div {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.concern-skeleton-sidebar-label {
+  width: 64%;
+  height: 13px;
+}
+
+.concern-skeleton-sidebar-value {
+  width: 88%;
+  height: 14px;
+}
+
 .concerns-toast {
   position: fixed;
   top: 1.25rem;

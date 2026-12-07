@@ -5,8 +5,52 @@ import adminService from '../../../services/adminService'
 import { useAuth } from '../../../hooks/useAuth'
 import { statusLabel } from '../../../utils/status'
 import { getConcernBackendId, getConcernPublicId } from '../../../utils/concernIds'
+import LoadingSkeleton from '../../../components/LoadingSkeleton'
 import './ConcernsPage.css'
 
+const ConcernDetailSkeleton = () => (
+  <div className="concern-detail-skeleton" role="status" aria-label="Loading concern details">
+    <div className="concern-detail-layout" aria-hidden="true">
+      <main className="concern-detail-main">
+        <LoadingSkeleton className="concern-skeleton-breadcrumb" />
+        <LoadingSkeleton className="concern-skeleton-title" />
+        <div className="concern-description-section concern-skeleton-description">
+          <LoadingSkeleton className="concern-skeleton-vote" />
+          <div className="concern-skeleton-description-lines">
+            <LoadingSkeleton />
+            <LoadingSkeleton />
+            <LoadingSkeleton className="concern-skeleton-short-line" />
+          </div>
+        </div>
+        <section className="concern-updates">
+          <LoadingSkeleton className="concern-skeleton-section-title" />
+          <div className="concern-timeline">
+            {Array.from({ length: 3 }, (_, index) => (
+              <div className="timeline-item concern-skeleton-timeline" key={index}>
+                <div className="timeline-marker" />
+                <div className="timeline-card">
+                  <LoadingSkeleton className="concern-skeleton-update-title" />
+                  <LoadingSkeleton className="concern-skeleton-update-line" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+      <aside className="concern-detail-sidebar">
+        <LoadingSkeleton className="concern-skeleton-sidebar-title" />
+        <div className="concern-skeleton-sidebar-fields">
+          {Array.from({ length: 5 }, (_, index) => (
+            <div key={index}>
+              <LoadingSkeleton className="concern-skeleton-sidebar-label" />
+              <LoadingSkeleton className="concern-skeleton-sidebar-value" />
+            </div>
+          ))}
+        </div>
+      </aside>
+    </div>
+  </div>
+)
 
 const ConcernsPage = () => {
   const navigate = useNavigate()
@@ -15,6 +59,7 @@ const ConcernsPage = () => {
   const [concerns, setConcerns] = useState([])
   const [concernsLoaded, setConcernsLoaded] = useState(false)
   const [selected, setSelected] = useState(null)
+  const [detailLoading, setDetailLoading] = useState(true)
   const [responseText, setResponseText] = useState('')
   const [status, setStatus] = useState('')
   const [loading, setLoading] = useState(true)
@@ -55,10 +100,13 @@ const ConcernsPage = () => {
   useEffect(() => {
     if (!concernId) {
       setSelected(null)
+      setDetailLoading(false)
       return
     }
     if (!concernsLoaded) return
 
+    setSelected(null)
+    setDetailLoading(true)
     const requestedId = String(concernId).trim().toLowerCase()
     const matchedConcern = concerns.find((item) => [
       getConcernBackendId(item),
@@ -70,6 +118,7 @@ const ConcernsPage = () => {
 
   const openConcern = async (id) => {
     try {
+      setDetailLoading(true)
       setErrorMsg(null)
       const data = await adminService.getConcern(id)
       const detail = data.concern || data
@@ -79,6 +128,8 @@ const ConcernsPage = () => {
       if (!concernId) navigate(`/admin/concerns/${getConcernBackendId(detail) ?? id}`, { replace: false })
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load concern details.')
+    } finally {
+      setDetailLoading(false)
     }
   }
 
@@ -177,11 +228,17 @@ const ConcernsPage = () => {
 
   if (concernId) {
     return (
-      <section className="admin-concerns-page concern-detail-page" aria-labelledby="selected-concern-title">
+      <section
+        className="admin-concerns-page concern-detail-page"
+        aria-labelledby={selected ? 'selected-concern-title' : undefined}
+        aria-label={selected ? undefined : 'Concern details'}
+      >
         {successMsg && <div className="concerns-toast" role="status" aria-live="polite">{successMsg}</div>}
         {errorMsg && <p className="concerns-error" role="alert">{errorMsg}</p>}
-        {!selected ? (
-          <div className="concerns-detail-loading">{loading ? 'Loading concern details...' : 'Concern not found.'}</div>
+        {detailLoading ? (
+          <ConcernDetailSkeleton />
+        ) : !selected ? (
+          <div className="concerns-detail-loading">Concern not found.</div>
         ) : (
           <div className="concern-detail-layout">
             <main className="concern-detail-main">
@@ -312,7 +369,25 @@ const ConcernsPage = () => {
       </div>
 
       {loading ? (
-        <p className="concerns-loading">Loading concerns...</p>
+        <div className="concern-card-grid concern-card-grid-skeleton" role="status" aria-label="Loading concerns">
+          {Array.from({ length: 6 }, (_, index) => (
+            <article className="admin-concern-card concern-skeleton-card" key={index} aria-hidden="true">
+              <div className="admin-concern-card-header">
+                <LoadingSkeleton className="concern-skeleton-card-vote" />
+                <LoadingSkeleton className="concern-skeleton-card-title" />
+              </div>
+              <div className="concern-skeleton-card-description">
+                <LoadingSkeleton />
+                <LoadingSkeleton />
+                <LoadingSkeleton className="concern-skeleton-short-line" />
+              </div>
+              <div className="concern-skeleton-card-meta">
+                <LoadingSkeleton />
+                <LoadingSkeleton />
+              </div>
+            </article>
+          ))}
+        </div>
       ) : (
         <div className="concern-card-grid">
           {visibleConcerns.map((item) => (

@@ -403,6 +403,27 @@
   width: 76px;
 }
 
+.reports-skeleton-header {
+  width: 68%;
+  height: 12px;
+  margin: 0 auto;
+}
+
+.reports-skeleton-cell {
+  width: 76%;
+  height: 14px;
+  margin: 0 auto;
+}
+
+.reports-skeleton-cell-0 {
+  width: 52%;
+}
+
+.reports-skeleton-cell-2,
+.reports-skeleton-cell-4 {
+  width: 88%;
+}
+
 .reports-table .reports-select-cell {
   white-space: nowrap;
 }

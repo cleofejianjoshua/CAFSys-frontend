@@ -187,9 +187,114 @@
   font-weight: 400;
 }
 
+.student-detail-skeleton {
+  width: 100%;
+}
+
+.student-detail-skeleton .concern-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.student-skeleton-breadcrumb {
+  width: 165px;
+  height: 13px;
+  margin-bottom: 0.8rem;
+}
+
+.student-skeleton-title {
+  width: 68%;
+  height: 34px;
+  margin-bottom: 1rem;
+}
+
+.student-skeleton-vote {
+  width: 32px;
+  height: 78px;
+  flex: 0 0 32px;
+}
+
+.student-skeleton-description {
+  display: grid;
+  flex: 1;
+  gap: 0.65rem;
+  padding: 0.25rem 0;
+}
+
+.student-skeleton-description .loading-skeleton {
+  height: 14px;
+}
+
+.student-skeleton-short-line {
+  width: 62%;
+}
+
+.student-skeleton-section-title {
+  width: 190px;
+  height: 24px;
+  margin-bottom: 1rem;
+}
+
+.student-skeleton-stepper .stepper-line {
+  background-color: #e8ecf4;
+}
+
+.student-skeleton-stepper .stepper-circle {
+  border: 0;
+  background-color: #e8ecf4;
+}
+
+.student-skeleton-stepper .stepper-card {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.student-skeleton-update-title {
+  width: 58%;
+  height: 15px;
+}
+
+.student-skeleton-update-line {
+  width: 86%;
+  height: 13px;
+}
+
+.student-skeleton-sidebar-title {
+  width: 72%;
+  height: 24px;
+  margin-bottom: 1rem;
+}
+
+.student-skeleton-sidebar-fields {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.student-skeleton-sidebar-fields > div {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.student-skeleton-sidebar-label {
+  width: 64%;
+  height: 12px;
+}
+
+.student-skeleton-sidebar-value {
+  width: 88%;
+  height: 13px;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   .concern-detail-layout {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+
+  .student-detail-skeleton .concern-detail-layout {
     grid-template-columns: 1fr;
     gap: 1.75rem;
   }
