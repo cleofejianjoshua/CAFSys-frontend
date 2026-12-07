@@ -3,6 +3,21 @@ import { Link } from 'react-router-dom'
 import './DashboardPage.css'
 import adminService from '../../../services/adminService'
 import { statusLabel } from '../../../utils/status'
+import { getConcernBackendId, getConcernPublicId } from '../../../utils/concernIds'
+
+const formatDashboardDate = (value) => {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return String(value)
+
+  return date.toLocaleString([], {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+}
 
 const DashboardPage = () => {
   const [activeFilter, setActiveFilter] = useState('All')
@@ -20,7 +35,8 @@ const DashboardPage = () => {
         { label: 'Overdue', count: data.stats.overdue, latest: 'Overdue concerns' },
       ])
       setConcerns((data.recentConcerns || []).map((concern) => ({
-        id: concern.id,
+        id: getConcernBackendId(concern),
+        publicId: getConcernPublicId(concern),
         status: concern.status,
         title: concern.title,
         category: concern.category,
@@ -93,15 +109,15 @@ const DashboardPage = () => {
           <tbody>
             {visible.map((c) => (
               <tr key={c.id}>
-                <td>{c.id}</td>
+                <td>{c.publicId || '—'}</td>
                 <td>{statusLabel(c.status)}</td>
                 <td className="dashboard-left">
-                  <Link to="/admin/concerns">{c.title}</Link>
+                  <Link to={`/admin/concerns/${c.id}`}>{c.title}</Link>
                 </td>
                 <td>{c.category}</td>
                 <td>{c.reports}</td>
                 <td>{c.totalVotes ?? '—'} ({c.up ?? '—'} - {c.down ?? '—'})</td>
-                <td>{c.created}</td>
+                <td>{formatDashboardDate(c.created)}</td>
               </tr>
             ))}
             {visible.length === 0 && (
