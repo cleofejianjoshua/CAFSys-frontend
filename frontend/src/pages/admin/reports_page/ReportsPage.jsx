@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
+import { Fragment, useEffect, useState } from 'react'
+import { ChevronDown, ChevronRight, X } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import './ReportsPage.css'
 
@@ -51,6 +51,7 @@ const ReportsPage = () => {
   const [filters, setFilters] = useState({ search: '', category: '', status: '', sortBy: '', sortOrder: '', page: 1, limit: 10 })
   const [data, setData] = useState({ reports: [] })
   const [selectedReportIds, setSelectedReportIds] = useState([])
+  const [expandedReportId, setExpandedReportId] = useState(null)
   const [concerns, setConcerns] = useState([])
   const [form, setForm] = useState(EMPTY_FORM)
   const [showConcernForm, setShowConcernForm] = useState(false)
@@ -246,10 +247,86 @@ const ReportsPage = () => {
         </select>
       </label>
     </div>
-    {loading ? <p>Loading reports...</p> : <div className="reports-table-scroll"><table className="reports-table"><thead><tr><th scope="col">Select</th>{visibleColumns.map((column) => <th key={column} scope="col">{formatColumnTitle(column)}</th>)}</tr></thead><tbody>{reports.map((report, index) => {
-      const id = report.id ?? index
-      return <tr key={id}><td><input type="checkbox" aria-label={`Select report ${id}`} checked={selectedReportIds.includes(id)} onChange={() => toggleReport(id)} /></td>{visibleColumns.map((column) => <td key={column}>{formatReportValue(column, report[column])}</td>)}</tr>
-    })}{reports.length === 0 && <tr><td colSpan={Math.max(visibleColumns.length + 1, 1)}>No reports returned by the backend.</td></tr>}</tbody></table></div>}
+    {loading ? <p>Loading reports...</p> : (
+      <div className="reports-table-scroll">
+        <table className="reports-table">
+          <thead>
+            <tr>
+              <th scope="col">Select</th>
+              {visibleColumns.map((column) => (
+                <th key={column} scope="col">{formatColumnTitle(column)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {reports.map((report, index) => {
+              const id = report.id ?? index
+              const isExpanded = expandedReportId === id
+              const toggleExpanded = () => setExpandedReportId(isExpanded ? null : id)
+
+              return (
+                <Fragment key={id}>
+                  <tr
+                    className={`reports-table-row${isExpanded ? ' is-expanded' : ''}`}
+                    tabIndex={0}
+                    aria-expanded={isExpanded}
+                    onClick={(event) => {
+                      if (event.target.closest('input, button, a, select, textarea')) return
+                      toggleExpanded()
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        toggleExpanded()
+                      }
+                    }}
+                  >
+                    <td className="reports-select-cell">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select report ${id}`}
+                        checked={selectedReportIds.includes(id)}
+                        onChange={() => toggleReport(id)}
+                      />
+                      {isExpanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
+                    </td>
+                    {visibleColumns.map((column) => (
+                      <td key={column} title={formatReportValue(column, report[column])}>
+                        {formatReportValue(column, report[column])}
+                      </td>
+                    ))}
+                  </tr>
+                  {isExpanded && (
+                    <tr className="reports-expanded-row">
+                      <td colSpan={visibleColumns.length + 1}>
+                        {columns.length > 0 ? (
+                          <dl className="reports-expanded-details">
+                            {columns.map((column) => (
+                              <div key={column}>
+                                <dt>{formatColumnTitle(column)}</dt>
+                                <dd>{formatReportValue(column, report[column]) || '—'}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        ) : <p>No additional report details.</p>}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              )
+            })}
+            {reports.length === 0 && (
+              <tr>
+                <td colSpan={Math.max(visibleColumns.length + 1, 1)}>
+                  No reports returned by the backend.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    )}
     <nav className="reports-pagination" aria-label="Reports pagination">
       <button type="button" onClick={() => setFilters((current) => ({ ...current, page: Math.max(1, current.page - 1) }))} disabled={filters.page <= 1}>Previous</button>
       <span>Page {filters.page}</span>
