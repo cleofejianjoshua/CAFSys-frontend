@@ -185,7 +185,15 @@ const ReportsPage = () => {
           </header>
           {errorMsg && <p className="reports-concern-error" role="alert">{errorMsg}</p>}
           <label htmlFor="reports-concern-category">Category (optional)
-            <input id="reports-concern-category" autoFocus placeholder="e.g., Facilities" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} />
+            <select id="reports-concern-category" autoFocus value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>
+              <option value="">Select category</option>
+              <option value="Facilities">Facilities</option>
+              <option value="academic">academic</option>
+              <option value="campus">campus</option>
+              <option value="faculty">faculty</option>
+              <option value="student services">student services</option>
+              <option value="others">others</option>
+            </select>
           </label>
           <label htmlFor="reports-concern-title-input">Title (optional)
             <input id="reports-concern-title-input" placeholder="e.g., Classroom air conditioning concerns" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
