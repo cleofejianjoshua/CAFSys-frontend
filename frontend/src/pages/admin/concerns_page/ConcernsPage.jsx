@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, Search, ShieldCheck } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import { useAuth } from '../../../hooks/useAuth'
 import { statusLabel } from '../../../utils/status'
+import { getConcernBackendId, getConcernPublicId } from '../../../utils/concernIds'
 import './ConcernsPage.css'
 
 
@@ -60,13 +61,11 @@ const ConcernsPage = () => {
 
     const requestedId = String(concernId).trim().toLowerCase()
     const matchedConcern = concerns.find((item) => [
-      item.id,
-      item.concern_id,
-      item.public_id,
-      item.reference_code,
+      getConcernBackendId(item),
+      getConcernPublicId(item),
     ].some((value) => String(value ?? '').trim().toLowerCase() === requestedId))
 
-    openConcern(matchedConcern?.id ?? concernId)
+    openConcern(getConcernBackendId(matchedConcern) ?? concernId)
   }, [concernId, concernsLoaded])
 
   const openConcern = async (id) => {
@@ -77,7 +76,7 @@ const ConcernsPage = () => {
       setSelected(detail)
       setStatus(detail.status || '')
       setResponseText('')
-      if (!concernId) navigate(`/admin/concerns/${detail.id ?? id}`, { replace: false })
+      if (!concernId) navigate(`/admin/concerns/${getConcernBackendId(detail) ?? id}`, { replace: false })
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load concern details.')
     }
@@ -90,7 +89,8 @@ const ConcernsPage = () => {
       setSaving(true)
       setErrorMsg(null)
       const payload = { response: responseText.trim() }
-      await adminService.respondToConcern(selected.id, payload)
+      const backendId = getConcernBackendId(selected)
+      await adminService.respondToConcern(backendId, payload)
       const newResponse = {
         title: 'Official Department Response Update',
         response_text: payload.response,
@@ -104,7 +104,7 @@ const ConcernsPage = () => {
       setSuccessMsg('Response sent successfully.')
       let refreshError = null
       try {
-        const data = await adminService.getConcern(selected.id)
+        const data = await adminService.getConcern(backendId)
         setSelected(data.concern || data)
       } catch (error) {
         refreshError = error
@@ -131,7 +131,7 @@ const ConcernsPage = () => {
       setSavingStatus(true)
       setErrorMsg(null)
       const previousStatus = selected.status
-      await adminService.updateConcernStatus(selected.id, status)
+      await adminService.updateConcernStatus(getConcernBackendId(selected), status)
       const statusUpdate = {
         title: 'Status Updated',
         response_text: `Status changed from ${previousStatus ? statusLabel(previousStatus) : 'Unspecified'} to ${statusLabel(status)}. Updated by ${user?.email || 'Administrator'}.`,
@@ -275,7 +275,7 @@ const ConcernsPage = () => {
             <aside className="concern-detail-sidebar" aria-label="Concern information">
               <h2>Concern Details</h2>
               <dl>
-                <div><dt>Concern ID:</dt><dd>{selected.public_id || '—'}</dd></div>
+                <div><dt>Concern ID:</dt><dd>{getConcernPublicId(selected) || '—'}</dd></div>
                 <div><dt>Status:</dt><dd>{statusLabel(selected.status)}</dd></div>
                 <div><dt>Category:</dt><dd>{selected.category || '—'}</dd></div>
                 <div><dt>Time Submitted:</dt><dd>{formatDate(selected.created_at)}</dd></div>
@@ -316,7 +316,7 @@ const ConcernsPage = () => {
       ) : (
         <div className="concern-card-grid">
           {visibleConcerns.map((item) => (
-            <article className="admin-concern-card" key={item.id} onClick={() => navigate(`/admin/concerns/${item.id}`)}>
+            <article className="admin-concern-card" key={getConcernBackendId(item)} onClick={() => navigate(`/admin/concerns/${getConcernBackendId(item)}`)}>
               <div className="admin-concern-card-header">
                 <div className="admin-concern-vote">
                   <ChevronUp size={16} />

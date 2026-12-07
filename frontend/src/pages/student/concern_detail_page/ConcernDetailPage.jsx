@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import concernService from '../../../services/concernService'
 import { statusLabel } from '../../../utils/status'
+import { getConcernPublicId } from '../../../utils/concernIds'
 import { sampleConcerns } from '../student_concerns_page/concernsSampleData'
 import '../student_concerns_page/StudentConcernsPage.css'
 import './ConcernDetailPage.css'
@@ -10,7 +11,7 @@ import './ConcernDetailPage.css'
 const mapSampleConcernToDetail = (sample) => ({
   concern: {
     id: sample.id,
-    reference_code: sample.tag,
+    public_id: sample.tag,
     title: sample.title,
     description: sample.description,
     status: sample.status,
@@ -52,7 +53,7 @@ const formatDate = (value) => {
 }
 
 const ConcernDetailPage = () => {
-  const { id } = useParams()
+  const { id: backendId } = useParams()
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState(null)
@@ -66,8 +67,8 @@ const ConcernDetailPage = () => {
         setLoading(true)
         setErrorMsg(null)
         const [result, voteResult] = await Promise.all([
-          concernService.get(id),
-          concernService.getVote(id).catch(() => null),
+          concernService.get(backendId),
+          concernService.getVote(backendId).catch(() => null),
         ])
         if (active) {
           const voteSummary =
@@ -103,7 +104,7 @@ const ConcernDetailPage = () => {
         }
       } catch (error) {
         const fallback =
-          sampleConcerns.find((item) => String(item.id) === String(id)) ||
+          sampleConcerns.find((item) => String(item.id) === String(backendId)) ||
           sampleConcerns[0]
 
         if (active) {
@@ -124,7 +125,7 @@ const ConcernDetailPage = () => {
     return () => {
       active = false
     }
-  }, [id])
+  }, [backendId])
 
   const getTotalVoters = (item) => {
     if (item?.total_voters !== undefined && item?.total_voters !== null) {
@@ -188,8 +189,8 @@ const ConcernDetailPage = () => {
     try {
       setVoting(true)
       const result = isRemoving
-        ? await concernService.removeVote(id)
-        : await concernService.vote(id, vote)
+        ? await concernService.removeVote(backendId)
+        : await concernService.vote(backendId, vote)
       const serverVote = result?.vote || result
       if (serverVote && (serverVote.upvotes !== undefined || typeof serverVote.total_votes === 'number')) {
         const netVotes =
@@ -364,9 +365,9 @@ const ConcernDetailPage = () => {
             <h2 className="concern-sidebar-heading">Concern Details</h2>
             <dl className="concern-sidebar-list">
               <div className="concern-meta-item">
-                <dt className="concern-meta-label">Concern Tag:</dt>
+                <dt className="concern-meta-label">Concern ID:</dt>
                 <dd className="concern-meta-value">
-                  {concern.reference_code || concern.tag || concern.id || '—'}
+                  {getConcernPublicId(concern) || '—'}
                 </dd>
               </div>
               <div className="concern-meta-item">

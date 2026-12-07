@@ -314,6 +314,17 @@
   white-space: nowrap;
 }
 
+.badge-concern-id {
+  border: 1px solid #c7d2fe;
+  background-color: #eef2ff;
+  color: #37489c;
+  border-radius: 20px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .badge-status {
   border-radius: 20px;
   padding: 0.2rem 0.7rem;

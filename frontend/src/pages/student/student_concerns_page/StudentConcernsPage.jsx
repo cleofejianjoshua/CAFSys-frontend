@@ -17,6 +17,7 @@ import {
 import './StudentConcernsPage.css'
 import concernService from '../../../services/concernService'
 import { statusLabel } from '../../../utils/status'
+import { getConcernBackendId, getConcernPublicId } from '../../../utils/concernIds'
 
 export const StudentConcernsPage = () => {
   const navigate = useNavigate()
@@ -41,7 +42,8 @@ export const StudentConcernsPage = () => {
             : Number(item.total_votes ?? 0)
 
         return {
-          id: item.id,
+          backendId: getConcernBackendId(item),
+          publicId: getConcernPublicId(item),
           title: item.title,
           description: item.description,
           category: item.category,
@@ -89,7 +91,7 @@ export const StudentConcernsPage = () => {
 
     setConcerns((prev) =>
       prev.map((item) =>
-        item.id === concern.id
+        item.backendId === concern.backendId
           ? { ...item, voteCount: nextVotes, currentUserVote: nextVote }
           : item
       )
@@ -97,8 +99,8 @@ export const StudentConcernsPage = () => {
 
     try {
       const result = isRemoving
-        ? await concernService.removeVote(concern.id)
-        : await concernService.vote(concern.id, vote)
+        ? await concernService.removeVote(concern.backendId)
+        : await concernService.vote(concern.backendId, vote)
       const serverVote = result?.vote || result
       if (serverVote && (serverVote.upvotes !== undefined || typeof serverVote.total_votes === 'number')) {
         const netVotes =
@@ -107,7 +109,7 @@ export const StudentConcernsPage = () => {
             : Number(serverVote.total_votes)
         setConcerns((prev) =>
           prev.map((item) =>
-            item.id === concern.id
+            item.backendId === concern.backendId
               ? {
                   ...item,
                   voteCount: netVotes,
@@ -123,7 +125,7 @@ export const StudentConcernsPage = () => {
     } catch (error) {
       setConcerns((prev) =>
         prev.map((item) =>
-          item.id === concern.id
+          item.backendId === concern.backendId
             ? { ...item, voteCount: concern.voteCount, currentUserVote: current }
             : item
         )
@@ -295,9 +297,9 @@ export const StudentConcernsPage = () => {
           ) : (
             filteredConcerns.map((concern) => (
               <article
-                key={concern.id}
+                key={concern.backendId}
                 className="concern-card"
-                onClick={() => navigate(`/student/concerns/${concern.id}`)}
+                onClick={() => navigate(`/student/concerns/${concern.backendId}`)}
                 style={{ cursor: 'pointer' }}
               >
                 {/* Header: Vertical Vote Widget + Title */}
@@ -330,6 +332,9 @@ export const StudentConcernsPage = () => {
 
                 {/* Metadata Badges: Report Count, Status, Category */}
                 <div className="concern-badges-row">
+                  {concern.publicId && (
+                    <span className="badge-concern-id">ID: {concern.publicId}</span>
+                  )}
                   <span className="badge-report-count">
                     {concern.reportCount ?? 0} students reported
                   </span>
