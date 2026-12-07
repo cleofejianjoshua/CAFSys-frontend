@@ -142,6 +142,7 @@ const ReportsPage = () => {
   const reports = data.reports || []
   const columns = reports.length ? Object.keys(reports[0]) : []
   const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
+  const detailColumns = columns.filter((column) => normalizeColumnName(column).toLowerCase() !== 'id')
   const sortOptions = [...new Set([...visibleColumns, filters.sortBy]
     .filter((column) => column && !isRedundantReportColumn(column)))]
 
@@ -303,7 +304,7 @@ const ReportsPage = () => {
                     <td className="reports-select-cell">
                       <input
                         type="checkbox"
-                        aria-label={`Select report ${id}`}
+                        aria-label={`Select report ${index + 1}`}
                         checked={selectedReportIds.includes(id)}
                         onChange={() => toggleReport(id)}
                       />
@@ -318,9 +319,9 @@ const ReportsPage = () => {
                   {isExpanded && (
                     <tr className="reports-expanded-row">
                       <td colSpan={visibleColumns.length + 1}>
-                        {columns.length > 0 ? (
+                        {detailColumns.length > 0 ? (
                           <dl className="reports-expanded-details">
-                            {columns.map((column) => (
+                            {detailColumns.map((column) => (
                               <div key={column}>
                                 <dt>{formatColumnTitle(column)}</dt>
                                 <dd>{formatReportValue(column, report[column]) || '—'}</dd>
