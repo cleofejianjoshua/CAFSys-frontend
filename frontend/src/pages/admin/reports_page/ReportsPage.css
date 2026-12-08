@@ -487,6 +487,15 @@
   background: #fff;
 }
 
+.reports-expanded-details > div.reports-detail-wide {
+  grid-column: 1 / -1;
+  padding: 1rem 1.15rem;
+}
+
+.reports-expanded-details > div.reports-detail-wide dd {
+  line-height: 1.6;
+}
+
 .reports-expanded-details dt {
   margin-bottom: 0.35rem;
   color: #4a5874;

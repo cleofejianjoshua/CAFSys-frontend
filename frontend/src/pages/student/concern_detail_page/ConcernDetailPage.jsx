@@ -5,6 +5,10 @@ import concernService from '../../../services/concernService'
 import { statusLabel } from '../../../utils/status'
 import { getConcernPublicId } from '../../../utils/concernIds'
 import LoadingSkeleton from '../../../components/LoadingSkeleton'
+import AttachmentPreviewModal, {
+  isImageAttachment,
+  triggerBlobDownload,
+} from '../../admin/attachment_preview_modal/AttachmentPreviewModal'
 import { sampleConcerns } from '../student_concerns_page/concernsSampleData'
 import '../student_concerns_page/StudentConcernsPage.css'
 import './ConcernDetailPage.css'
@@ -60,6 +64,7 @@ const ConcernDetailPage = () => {
   const [errorMsg, setErrorMsg] = useState(null)
   const [voting, setVoting] = useState(false)
   const [downloadingId, setDownloadingId] = useState(null)
+  const [previewAttachment, setPreviewAttachment] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -124,7 +129,14 @@ const ConcernDetailPage = () => {
     }
 
     load()
-    const handleDownloadAttachment = async (attachment) => {
+    const closePreview = () => {
+    if (previewAttachment?.revokeOnClose && previewAttachment?.url) {
+      URL.revokeObjectURL(previewAttachment.url)
+    }
+    setPreviewAttachment(null)
+  }
+
+  const handleDownloadAttachment = async (attachment) => {
     if (!attachment?.id) return
     try {
       setDownloadingId(attachment.id)
@@ -133,14 +145,14 @@ const ConcernDetailPage = () => {
         concern.id || id,
         attachment.id
       )
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
+      const filename =
+        attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      if (isImageAttachment(attachment)) {
+        const url = URL.createObjectURL(blob)
+        setPreviewAttachment({ name: filename, url, revokeOnClose: true })
+      } else {
+        triggerBlobDownload(blob, filename)
+      }
     } catch (error) {
       setErrorMsg(error.message || 'Unable to download attachment.')
     } finally {
@@ -256,7 +268,14 @@ const ConcernDetailPage = () => {
   }
 
   if (loading) {
-    const handleDownloadAttachment = async (attachment) => {
+    const closePreview = () => {
+    if (previewAttachment?.revokeOnClose && previewAttachment?.url) {
+      URL.revokeObjectURL(previewAttachment.url)
+    }
+    setPreviewAttachment(null)
+  }
+
+  const handleDownloadAttachment = async (attachment) => {
     if (!attachment?.id) return
     try {
       setDownloadingId(attachment.id)
@@ -265,14 +284,14 @@ const ConcernDetailPage = () => {
         concern.id || id,
         attachment.id
       )
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
+      const filename =
+        attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      if (isImageAttachment(attachment)) {
+        const url = URL.createObjectURL(blob)
+        setPreviewAttachment({ name: filename, url, revokeOnClose: true })
+      } else {
+        triggerBlobDownload(blob, filename)
+      }
     } catch (error) {
       setErrorMsg(error.message || 'Unable to download attachment.')
     } finally {
@@ -331,7 +350,14 @@ const ConcernDetailPage = () => {
   }
 
   if (errorMsg && !data) {
-    const handleDownloadAttachment = async (attachment) => {
+    const closePreview = () => {
+    if (previewAttachment?.revokeOnClose && previewAttachment?.url) {
+      URL.revokeObjectURL(previewAttachment.url)
+    }
+    setPreviewAttachment(null)
+  }
+
+  const handleDownloadAttachment = async (attachment) => {
     if (!attachment?.id) return
     try {
       setDownloadingId(attachment.id)
@@ -340,14 +366,14 @@ const ConcernDetailPage = () => {
         concern.id || id,
         attachment.id
       )
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
+      const filename =
+        attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      if (isImageAttachment(attachment)) {
+        const url = URL.createObjectURL(blob)
+        setPreviewAttachment({ name: filename, url, revokeOnClose: true })
+      } else {
+        triggerBlobDownload(blob, filename)
+      }
     } catch (error) {
       setErrorMsg(error.message || 'Unable to download attachment.')
     } finally {
@@ -365,7 +391,14 @@ const ConcernDetailPage = () => {
   }
 
   if (!data?.concern) {
-    const handleDownloadAttachment = async (attachment) => {
+    const closePreview = () => {
+    if (previewAttachment?.revokeOnClose && previewAttachment?.url) {
+      URL.revokeObjectURL(previewAttachment.url)
+    }
+    setPreviewAttachment(null)
+  }
+
+  const handleDownloadAttachment = async (attachment) => {
     if (!attachment?.id) return
     try {
       setDownloadingId(attachment.id)
@@ -374,14 +407,14 @@ const ConcernDetailPage = () => {
         concern.id || id,
         attachment.id
       )
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
+      const filename =
+        attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      if (isImageAttachment(attachment)) {
+        const url = URL.createObjectURL(blob)
+        setPreviewAttachment({ name: filename, url, revokeOnClose: true })
+      } else {
+        triggerBlobDownload(blob, filename)
+      }
     } catch (error) {
       setErrorMsg(error.message || 'Unable to download attachment.')
     } finally {
@@ -401,6 +434,13 @@ const ConcernDetailPage = () => {
   const { concern, attachments = [], responses = [] } = data
   const vote = concern.current_user_vote
 
+  const closePreview = () => {
+    if (previewAttachment?.revokeOnClose && previewAttachment?.url) {
+      URL.revokeObjectURL(previewAttachment.url)
+    }
+    setPreviewAttachment(null)
+  }
+
   const handleDownloadAttachment = async (attachment) => {
     if (!attachment?.id) return
     try {
@@ -410,14 +450,14 @@ const ConcernDetailPage = () => {
         concern.id || id,
         attachment.id
       )
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
+      const filename =
+        attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      if (isImageAttachment(attachment)) {
+        const url = URL.createObjectURL(blob)
+        setPreviewAttachment({ name: filename, url, revokeOnClose: true })
+      } else {
+        triggerBlobDownload(blob, filename)
+      }
     } catch (error) {
       setErrorMsg(error.message || 'Unable to download attachment.')
     } finally {
@@ -581,6 +621,7 @@ const ConcernDetailPage = () => {
           </aside>
         </div>
       </section>
+      <AttachmentPreviewModal preview={previewAttachment} onClose={closePreview} />
     </div>
   )
 }

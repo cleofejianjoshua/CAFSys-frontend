@@ -6,6 +6,10 @@ import { useAuth } from '../../../hooks/useAuth'
 import { statusLabel } from '../../../utils/status'
 import { getConcernBackendId, getConcernPublicId } from '../../../utils/concernIds'
 import LoadingSkeleton from '../../../components/LoadingSkeleton'
+import AttachmentPreviewModal, {
+  isImageAttachment,
+  triggerBlobDownload,
+} from '../attachment_preview_modal/AttachmentPreviewModal'
 import './ConcernsPage.css'
 
 const ConcernDetailSkeleton = () => (
@@ -90,6 +94,7 @@ const ConcernsPage = () => {
   const [saving, setSaving] = useState(false)
   const [savingStatus, setSavingStatus] = useState(false)
   const [downloadingId, setDownloadingId] = useState(null)
+  const [previewAttachment, setPreviewAttachment] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [category, setCategory] = useState('All')
   const [successMsg, setSuccessMsg] = useState('')
@@ -281,6 +286,13 @@ const ConcernsPage = () => {
     }
   }
 
+  const closePreview = () => {
+    if (previewAttachment?.revokeOnClose && previewAttachment?.url) {
+      URL.revokeObjectURL(previewAttachment.url)
+    }
+    setPreviewAttachment(null)
+  }
+
   const handleDownloadAttachment = async (attachment) => {
     if (!selected || !attachment?.id) return
     try {
@@ -290,14 +302,14 @@ const ConcernsPage = () => {
         getConcernBackendId(selected),
         attachment.id
       )
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
+      const filename =
+        attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      if (isImageAttachment(attachment)) {
+        const url = URL.createObjectURL(blob)
+        setPreviewAttachment({ name: filename, url, revokeOnClose: true })
+      } else {
+        triggerBlobDownload(blob, filename)
+      }
     } catch (error) {
       setErrorMsg(error.message || 'Unable to download attachment.')
     } finally {
@@ -459,6 +471,7 @@ const ConcernsPage = () => {
             </aside>
           </div>
         )}
+        <AttachmentPreviewModal preview={previewAttachment} onClose={closePreview} />
       </section>
     )
   }

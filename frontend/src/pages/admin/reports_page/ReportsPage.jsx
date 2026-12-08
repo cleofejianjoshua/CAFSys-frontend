@@ -2,6 +2,10 @@ import { Fragment, useEffect, useState } from 'react'
 import { ChevronDown, ChevronRight, Download, X } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import LoadingSkeleton from '../../../components/LoadingSkeleton'
+import AttachmentPreviewModal, {
+  isImageAttachment,
+  triggerBlobDownload,
+} from '../attachment_preview_modal/AttachmentPreviewModal'
 import './ReportsPage.css'
 
 const EMPTY_FORM = { category: '', title: '', description: '' }
@@ -14,40 +18,6 @@ const normalizeColumnName = (column) => column
 const formatColumnTitle = (column) => normalizeColumnName(column)
   .replace(/\b\w/g, (letter) => letter.toUpperCase())
   .replace(/\bId\b/g, 'ID')
-
-const formatDetailValue = (column, value, report, concernsById = {}) => {
-  const normalized = normalizeColumnName(column).toLowerCase()
-  const breakdown = report?.vote_breakdown && typeof report.vote_breakdown === 'object'
-    ? report.vote_breakdown
-    : null
-  const linkedConcernId =
-    report?.concern_id ?? report?.concernId ?? report?.concern?.id ?? null
-  const linkedTitleKey = report?.title ? `title:${String(report.title).trim().toLowerCase()}` : null
-  const linkedConcern =
-    (linkedConcernId != null ? concernsById[String(linkedConcernId)] : null) ||
-    (linkedTitleKey ? concernsById[linkedTitleKey] : null) ||
-    (report?.concern && typeof report.concern === 'object' ? report.concern : null)
-
-  if (normalized === 'upvotes' && (value == null || Number(value) === 0)) {
-    const val = breakdown?.upvotes ?? breakdown?.up ?? linkedConcern?.upvotes
-    if (val != null) return String(val)
-  }
-  if (normalized === 'downvotes' && (value == null || Number(value) === 0)) {
-    const val = breakdown?.downvotes ?? breakdown?.down ?? linkedConcern?.downvotes
-    if (val != null) return String(val)
-  }
-  if (normalized === 'total votes' && (value == null || Number(value) === 0)) {
-    const linkedTotal =
-      linkedConcern?.total_votes ??
-      (linkedConcern && (linkedConcern.upvotes != null || linkedConcern.downvotes != null)
-        ? Number(linkedConcern.upvotes ?? 0) - Number(linkedConcern.downvotes ?? 0)
-        : null)
-    const breakdownTotal = breakdown?.total_votes ?? breakdown?.total ?? linkedTotal
-    if (breakdownTotal != null) return String(breakdownTotal)
-  }
-
-  return formatReportValue(column, value)
-}
 
 const formatReportValue = (column, value) => {
   if (value == null) return ''
@@ -87,10 +57,19 @@ const isRedundantReportColumn = (column) => (
 const isHiddenDetailColumn = (column) => (
   [
     'id',
+    'total votes',
+    'upvotes',
+    'downvotes',
     'vote breakdown',
     'attachments',
     'attachment',
   ].includes(
+    normalizeColumnName(column).toLowerCase()
+  )
+)
+
+const isDescriptionColumn = (column) => (
+  ['description', 'submission description'].includes(
     normalizeColumnName(column).toLowerCase()
   )
 )
@@ -112,18 +91,14 @@ const ReportsPage = () => {
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
   const [downloadingAttachmentKey, setDownloadingAttachmentKey] = useState(null)
+  const [previewAttachment, setPreviewAttachment] = useState(null)
   const [errorMsg, setErrorMsg] = useState(null)
 
   const loadReports = async () => {
     try {
       setLoading(true)
       setErrorMsg(null)
-      const [reportsData, dashboardData] = await Promise.all([
-        adminService.listReports(filters),
-        adminService.getDashboard().catch(() => ({ recentConcerns: [] })),
-      ])
-      setData(reportsData)
-      setConcerns(dashboardData.recentConcerns || [])
+      setData(await adminService.listReports(filters))
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load reports.')
     } finally {
@@ -167,11 +142,27 @@ const ReportsPage = () => {
       : [...current, id])
   }
 
+  const closePreview = () => {
+    if (previewAttachment?.revokeOnClose && previewAttachment?.url) {
+      URL.revokeObjectURL(previewAttachment.url)
+    }
+    setPreviewAttachment(null)
+  }
+
   const handleDownloadAttachment = async (report, attachment, key) => {
     if (!attachment) return
+    const filename =
+      attachment.original_name ||
+      attachment.name ||
+      attachment.file_name ||
+      `attachment-${attachment.id || 'file'}`
     const directUrl = attachment.url || attachment.file_url || attachment.download_url
     if (directUrl) {
-      window.open(directUrl, '_blank', 'noopener,noreferrer')
+      if (isImageAttachment(attachment)) {
+        setPreviewAttachment({ name: filename, url: directUrl, revokeOnClose: false })
+      } else {
+        window.open(directUrl, '_blank', 'noopener,noreferrer')
+      }
       return
     }
     if (!attachment.id) return
@@ -182,14 +173,12 @@ const ReportsPage = () => {
       const blob = report?.concern_id
         ? await adminService.downloadAttachment(report.concern_id, attachment.id)
         : await adminService.downloadReportAttachment(report.id, attachment.id)
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = attachment.original_name || attachment.name || attachment.file_name || `attachment-${attachment.id}`
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      URL.revokeObjectURL(url)
+      if (isImageAttachment(attachment)) {
+        const url = URL.createObjectURL(blob)
+        setPreviewAttachment({ name: filename, url, revokeOnClose: true })
+      } else {
+        triggerBlobDownload(blob, filename)
+      }
     } catch (error) {
       setErrorMsg(error.message || 'Unable to download attachment.')
     } finally {
@@ -229,13 +218,6 @@ const ReportsPage = () => {
   }
 
   const reports = data.reports || []
-  const concernsById = concerns.reduce((acc, concern) => {
-    if (concern?.id != null) acc[String(concern.id)] = concern
-    if (concern?.concern_id != null) acc[String(concern.concern_id)] = concern
-    if (concern?.public_id != null) acc[String(concern.public_id)] = concern
-    if (concern?.title) acc[`title:${String(concern.title).trim().toLowerCase()}`] = concern
-    return acc
-  }, {})
   const columns = reports.length ? Object.keys(reports[0]) : []
   const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
   const detailColumns = columns.filter((column) => !isHiddenDetailColumn(column))
@@ -417,9 +399,12 @@ const ReportsPage = () => {
                       <td colSpan={visibleColumns.length + 1}>
                         <dl className="reports-expanded-details">
                           {detailColumns.map((column) => (
-                            <div key={column}>
+                            <div
+                              key={column}
+                              className={isDescriptionColumn(column) ? 'reports-detail-wide' : undefined}
+                            >
                               <dt>{formatColumnTitle(column)}</dt>
-                              <dd>{formatDetailValue(column, report[column], report, concernsById) || '—'}</dd>
+                              <dd>{formatReportValue(column, report[column]) || '—'}</dd>
                             </div>
                           ))}
                           <div>
@@ -493,6 +478,7 @@ const ReportsPage = () => {
       <button type="button" onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} disabled={reports.length < filters.limit}>Next</button>
     </nav>
     <span className="sr-only">{concerns.length} concerns currently loaded after the last promotion.</span>
+    <AttachmentPreviewModal preview={previewAttachment} onClose={closePreview} />
   </section>
 }
 
