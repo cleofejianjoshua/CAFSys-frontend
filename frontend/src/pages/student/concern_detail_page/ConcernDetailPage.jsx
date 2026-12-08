@@ -362,7 +362,12 @@ const ConcernDetailPage = () => {
                     <div className="stepper-circle" aria-hidden="true" />
                     <div className="stepper-card">
                       <h3 className="stepper-card-title">
-                        {item.title || item.responder_name || 'Official Department Response Update'}
+                        {item.title ||
+                          (item.previous_status &&
+                          item.new_status &&
+                          item.previous_status !== item.new_status
+                            ? 'Status Updated'
+                            : item.responder_name || 'Official Department Response Update')}
                       </h3>
                       <p className="stepper-card-meta">
                         {formatDate(item.created_at || item.updated_at)}

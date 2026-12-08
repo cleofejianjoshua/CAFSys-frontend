@@ -57,10 +57,19 @@ const normalizeConcernDetail = (data) => {
   if (!base) return null
   return {
     ...base,
+    allowedStatuses: base.allowedStatuses || data?.allowedStatuses || [],
     responses: base.responses || data?.responses || data?.updates || [],
     attachments: base.attachments || data?.attachments || [],
     vote_totals: base.vote_totals || data?.vote_totals,
   }
+}
+
+const getResponseTitle = (item) => {
+  if (item?.title) return item.title
+  if (item?.previous_status && item?.new_status && item.previous_status !== item.new_status) {
+    return 'Status Updated'
+  }
+  return item?.responder_name || 'Official Department Response Update'
 }
 
 const ConcernsPage = () => {
@@ -152,8 +161,8 @@ const ConcernsPage = () => {
       setErrorMsg(null)
       const payload = { response: responseText.trim() }
       const backendId = getConcernBackendId(selected)
-      await adminService.respondToConcern(backendId, payload)
-      const newResponse = {
+      const result = await adminService.respondToConcern(backendId, payload)
+      const newResponse = result?.response || {
         title: 'Official Department Response Update',
         response_text: payload.response,
         created_at: new Date().toISOString(),
@@ -193,18 +202,28 @@ const ConcernsPage = () => {
       setSavingStatus(true)
       setErrorMsg(null)
       const previousStatus = selected.status
-      await adminService.updateConcernStatus(getConcernBackendId(selected), status)
-      const statusUpdate = {
+      const backendId = getConcernBackendId(selected)
+      const result = await adminService.updateConcernStatus(backendId, status)
+      const statusUpdate = result?.response || {
         title: 'Status Updated',
-        response_text: `Status changed from ${previousStatus ? statusLabel(previousStatus) : 'Unspecified'} to ${statusLabel(status)}. Updated by ${user?.email || 'Administrator'}.`,
+        response_text: `Status changed from ${previousStatus ? statusLabel(previousStatus) : 'Unspecified'} to ${statusLabel(status)}.`,
+        previous_status: previousStatus,
+        new_status: status,
         created_at: new Date().toISOString(),
       }
       setSelected((current) => current && ({
         ...current,
-        status,
+        ...(result?.concern || {}),
+        status: result?.concern?.status || status,
         responses: [statusUpdate, ...(Array.isArray(current.responses) ? current.responses : [])],
       }))
       setSuccessMsg(`Status updated to ${statusLabel(status)}.`)
+      try {
+        const refreshed = await adminService.getConcern(backendId)
+        setSelected(normalizeConcernDetail(refreshed))
+      } catch {
+        // Keep optimistic update if detail refresh fails
+      }
       await loadConcerns()
     } catch (error) {
       setErrorMsg(error.message || 'Unable to update concern status.')
@@ -313,7 +332,7 @@ const ConcernsPage = () => {
                     <article className="timeline-item" key={item.id ?? index}>
                       <div className="timeline-marker" />
                       <div className="timeline-card">
-                        <h3>{item.title || item.responder_name || 'Official Department Response Update'}</h3>
+                        <h3>{getResponseTitle(item)}</h3>
                         <time>{formatDate(item.created_at || item.updated_at)}</time>
                         <p>{item.response_text || item.response || item.description}</p>
                       </div>

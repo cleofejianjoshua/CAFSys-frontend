@@ -25,8 +25,12 @@ export const adminService = {
     return response.data
   },
 
-  async updateConcernStatus(id, status) {
-    const response = await api.patch(`/admin/concerns/${id}/status`, { status })
+  async updateConcernStatus(id, status, responseText) {
+    const payload = { status }
+    if (responseText && responseText.trim()) {
+      payload.response = responseText.trim()
+    }
+    const response = await api.patch(`/admin/concerns/${id}/status`, payload)
     return response.data
   },
 
