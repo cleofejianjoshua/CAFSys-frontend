@@ -220,7 +220,10 @@ const ReportsPage = () => {
   const reports = data.reports || []
   const columns = reports.length ? Object.keys(reports[0]) : []
   const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
-  const detailColumns = columns.filter((column) => !isHiddenDetailColumn(column))
+  const detailColumns = [
+    ...columns.filter((column) => !isHiddenDetailColumn(column) && !isDescriptionColumn(column)),
+    ...columns.filter((column) => !isHiddenDetailColumn(column) && isDescriptionColumn(column)),
+  ]
   const sortOptions = [...new Set([...visibleColumns, filters.sortBy]
     .filter((column) => column && !isRedundantReportColumn(column)))]
 
@@ -407,7 +410,7 @@ const ReportsPage = () => {
                               <dd>{formatReportValue(column, report[column]) || '—'}</dd>
                             </div>
                           ))}
-                          <div>
+                          <div className="reports-detail-wide">
                             <dt>Attachments</dt>
                             <dd>
                               {getReportAttachments(report).length > 0 ? (
