@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { Eye, EyeOff, AlertCircle, CheckCircle2 } from 'lucide-react'
 import BrandLogo from '../../components/brand_logo/BrandLogo'
 import { useAuth } from '../../hooks/useAuth'
@@ -7,12 +7,10 @@ import authService from '../../services/authService'
 import './LoginPage.css'
 
 export const LoginPage = () => {
-  const navigate = useNavigate()
   const location = useLocation()
   const { login, logout, user, isAuthenticated } = useAuth()
 
   // State management
-  const [role, setRole] = useState('student') // 'student' | 'faculty'
   const [formData, setFormData] = useState({
     email: location.state?.registeredEmail || '',
     password: '',
@@ -111,43 +109,11 @@ export const LoginPage = () => {
           <BrandLogo size={54} />
         </header>
 
-        {/* Segmented Control: Student Login vs Admin / Faculty */}
-        <div className="role-toggle-container" role="tablist" aria-label="Login Role Selection">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={role === 'student'}
-            className={`role-toggle-btn ${role === 'student' ? 'active' : ''}`}
-            onClick={() => {
-              setRole('student')
-              setAlert(null)
-            }}
-          >
-            Student Login
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={role === 'faculty'}
-            className={`role-toggle-btn ${role === 'faculty' ? 'active' : ''}`}
-            onClick={() => {
-              setRole('faculty')
-              setAlert(null)
-            }}
-          >
-            Admin / Faculty
-          </button>
-        </div>
-
         {/* Title Section */}
         <div className="auth-title-section">
-          <h1 className="auth-main-title">
-            {role === 'student' ? 'Student Sign In' : 'Faculty Sign In'}
-          </h1>
+          <h1 className="auth-main-title">Sign In</h1>
           <p className="auth-subtitle">
-            {role === 'student'
-              ? 'Sign in with your ADNU email to submit confidential feedback.'
-              : 'Sign in with your ADNU faculty email to review feedback.'}
+            Sign in with your ADNU email to access CAFSys.
           </p>
         </div>
 
@@ -186,7 +152,7 @@ export const LoginPage = () => {
               <div>
                 <strong style={{ fontSize: '1rem', display: 'block' }}>Signed In Successfully</strong>
                 <span style={{ fontSize: '0.85rem', color: '#166534', marginTop: '0.2rem', display: 'block' }}>
-                  {user?.email || 'Logged in user'} ({user?.role || (role === 'student' ? 'Student' : 'Faculty')})
+                  {user?.email || 'Logged in user'}{user?.role ? ` (${user.role})` : ''}
                 </span>
               </div>
             </div>
