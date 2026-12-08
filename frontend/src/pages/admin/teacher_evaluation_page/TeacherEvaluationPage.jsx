@@ -318,7 +318,6 @@ const TeacherEvaluationPage = () => {
                 <tr>
                   <th scope="col">TEACHER ID</th>
                   <th scope="col">TEACHER NAME</th>
-                  <th scope="col">DEPARTMENT</th>
                   <th scope="col">RESPONSES</th>
                   <th scope="col">DATE SUBMITTED</th>
                   <th scope="col">LATEST SUBMISSION</th>
@@ -328,7 +327,7 @@ const TeacherEvaluationPage = () => {
               <tbody>
                 {loading ? (
                   <tr>
-                    <td className="evaluation-table-empty" colSpan="7">Loading evaluation results...</td>
+                    <td className="evaluation-table-empty" colSpan="6">Loading evaluation results...</td>
                   </tr>
                 ) : visibleTeachers.length ? (
                   visibleTeachers.map((teacher, index) => {
@@ -345,7 +344,6 @@ const TeacherEvaluationPage = () => {
                         <td className="evaluation-teacher-name">
                           {teacher.teacher_name || teacher.name || '—'}
                         </td>
-                        <td>{teacher.department || '—'}</td>
                         <td>{responses}</td>
                         <td>
                           {formatDate(
@@ -371,7 +369,7 @@ const TeacherEvaluationPage = () => {
                   })
                 ) : (
                   <tr>
-                    <td className="evaluation-table-empty" colSpan="7">
+                    <td className="evaluation-table-empty" colSpan="6">
                       No evaluation results returned by the backend.
                     </td>
                   </tr>
