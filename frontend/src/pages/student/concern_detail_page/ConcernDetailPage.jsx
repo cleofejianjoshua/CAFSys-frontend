@@ -8,7 +8,7 @@ import LoadingSkeleton from '../../../components/LoadingSkeleton'
 import AttachmentPreviewModal, {
   isImageAttachment,
   triggerBlobDownload,
-} from '../../admin/attachment_preview_modal/AttachmentPreviewModal'
+} from '../../../components/attachment_preview_modal/AttachmentPreviewModal'
 import { sampleConcerns } from '../student_concerns_page/concernsSampleData'
 import '../student_concerns_page/StudentConcernsPage.css'
 import './ConcernDetailPage.css'

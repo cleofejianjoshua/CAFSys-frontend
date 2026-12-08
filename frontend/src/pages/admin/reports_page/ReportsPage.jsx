@@ -6,7 +6,7 @@ import LoadingSkeleton from '../../../components/LoadingSkeleton'
 import AttachmentPreviewModal, {
   isImageAttachment,
   triggerBlobDownload,
-} from '../attachment_preview_modal/AttachmentPreviewModal'
+} from '../../../components/attachment_preview_modal/AttachmentPreviewModal'
 import './ReportsPage.css'
 
 const EMPTY_FORM = { category: '', title: '', description: '' }

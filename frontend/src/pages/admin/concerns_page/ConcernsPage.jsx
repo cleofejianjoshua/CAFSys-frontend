@@ -9,7 +9,7 @@ import LoadingSkeleton from '../../../components/LoadingSkeleton'
 import AttachmentPreviewModal, {
   isImageAttachment,
   triggerBlobDownload,
-} from '../attachment_preview_modal/AttachmentPreviewModal'
+} from '../../../components/attachment_preview_modal/AttachmentPreviewModal'
 import './ConcernsPage.css'
 
 const ConcernDetailSkeleton = () => (
