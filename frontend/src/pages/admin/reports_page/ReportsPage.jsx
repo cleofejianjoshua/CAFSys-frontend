@@ -66,6 +66,8 @@ const formatReportValue = (column, value, report, concernsByKey = {}) => {
 
   if (value == null) return ''
 
+  if (Array.isArray(value)) return value.join(', ')
+
   if (normalized === 'created at') {
     const date = new Date(value)
     if (!Number.isNaN(date.getTime())) {
