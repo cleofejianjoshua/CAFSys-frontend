@@ -52,6 +52,17 @@ const ConcernDetailSkeleton = () => (
   </div>
 )
 
+const normalizeConcernDetail = (data) => {
+  const base = data?.concern || data
+  if (!base) return null
+  return {
+    ...base,
+    responses: base.responses || data?.responses || data?.updates || [],
+    attachments: base.attachments || data?.attachments || [],
+    vote_totals: base.vote_totals || data?.vote_totals,
+  }
+}
+
 const ConcernsPage = () => {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -121,7 +132,7 @@ const ConcernsPage = () => {
       setDetailLoading(true)
       setErrorMsg(null)
       const data = await adminService.getConcern(id)
-      const detail = data.concern || data
+      const detail = normalizeConcernDetail(data)
       setSelected(detail)
       setStatus(detail.status || '')
       setResponseText('')
@@ -156,7 +167,7 @@ const ConcernsPage = () => {
       let refreshError = null
       try {
         const data = await adminService.getConcern(backendId)
-        setSelected(data.concern || data)
+        setSelected(normalizeConcernDetail(data))
       } catch (error) {
         refreshError = error
       }
