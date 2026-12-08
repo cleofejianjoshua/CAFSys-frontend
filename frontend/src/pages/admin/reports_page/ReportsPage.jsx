@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ChevronDown, ChevronRight, Download, X } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import { statusLabel } from '../../../utils/status'
@@ -124,6 +125,7 @@ const getReportAttachments = (report) => {
 }
 
 const ReportsPage = () => {
+  const [searchParams] = useSearchParams()
   const [filters, setFilters] = useState({ search: '', category: '', status: '', sortBy: '', sortOrder: '', page: 1, limit: 10 })
   const [data, setData] = useState({ reports: [] })
   const [selectedReportIds, setSelectedReportIds] = useState([])
@@ -155,6 +157,13 @@ const ReportsPage = () => {
   }
 
   useEffect(() => { loadReports() }, [filters])
+
+  useEffect(() => {
+    const reportId = searchParams.get('reportId')
+    if (reportId && data.reports.some((report) => String(report.id) === reportId)) {
+      setExpandedReportId(reportId)
+    }
+  }, [data.reports, searchParams])
 
   useEffect(() => {
     const handleConcernsUpdated = () => loadReports()
