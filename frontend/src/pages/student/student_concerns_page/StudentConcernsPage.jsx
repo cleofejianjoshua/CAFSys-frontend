@@ -313,7 +313,17 @@ export const StudentConcernsPage = () => {
                     >
                       <ChevronUp size={16} />
                     </button>
-                    <span className="vote-count">{concern.voteCount ?? 0}</span>
+                    <span
+                      className={`vote-count ${
+                        concern.currentUserVote === 'upvote'
+                          ? 'active-up'
+                          : concern.currentUserVote === 'downvote'
+                            ? 'active-down'
+                            : ''
+                      }`}
+                    >
+                      {concern.voteCount ?? 0}
+                    </span>
                     <button
                       type="button"
                       className={`vote-btn ${concern.currentUserVote === 'downvote' ? 'active-down' : ''}`}

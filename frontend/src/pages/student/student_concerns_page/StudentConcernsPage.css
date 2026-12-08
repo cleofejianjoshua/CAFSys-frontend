@@ -276,6 +276,14 @@
   margin: 0.1rem 0;
 }
 
+.vote-count.active-up {
+  color: #2563eb;
+}
+
+.vote-count.active-down {
+  color: #dc2626;
+}
+
 .concern-card-title {
   font-size: 1.12rem;
   font-weight: 700;
