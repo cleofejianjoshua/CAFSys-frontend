@@ -50,7 +50,12 @@ export const StudentConcernsPage = () => {
           status: statusLabel(item.status),
           voteCount: netVotes,
           currentUserVote: item.current_user_vote ?? null,
-          reportCount: item.report_count ?? 0,
+          reportCount:
+            item.report_count ??
+            item.reports_count ??
+            item.reportCount ??
+            item.similar_reports_count ??
+            (Array.isArray(item.reports) ? item.reports.length : 0),
           date: item.created_at,
           officialResponse: item.official_response,
         }

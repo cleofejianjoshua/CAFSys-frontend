@@ -430,18 +430,18 @@ const ConcernDetailPage = () => {
                 <dd className="concern-meta-value">{formatDate(concern.created_at)}</dd>
               </div>
               <div className="concern-meta-item">
-                <dt className="concern-meta-label">Resolution Due:</dt>
-                <dd className="concern-meta-value">
-                  {formatDate(concern.resolution_due || concern.due_date)}
-                </dd>
-              </div>
-              <div className="concern-meta-item">
                 <dt className="concern-meta-label">Votes:</dt>
                 <dd className="concern-meta-value">{getTotalVoters(concern)}</dd>
               </div>
               <div className="concern-meta-item">
                 <dt className="concern-meta-label">Similar Individual Reports:</dt>
-                <dd className="concern-meta-value">{concern.report_count ?? 0}</dd>
+                <dd className="concern-meta-value">
+                  {concern.report_count ??
+                    concern.reports_count ??
+                    concern.reportCount ??
+                    concern.similar_reports_count ??
+                    (Array.isArray(concern.reports) ? concern.reports.length : 0)}
+                </dd>
               </div>
             </dl>
           </aside>

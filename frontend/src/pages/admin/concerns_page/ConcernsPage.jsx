@@ -382,9 +382,8 @@ const ConcernsPage = () => {
                 <div><dt>Status:</dt><dd>{statusLabel(selected.status)}</dd></div>
                 <div><dt>Category:</dt><dd>{selected.category || '—'}</dd></div>
                 <div><dt>Time Submitted:</dt><dd>{formatDate(selected.created_at)}</dd></div>
-                <div><dt>Resolution Due:</dt><dd>{formatDate(selected.resolution_due || selected.due_date)}</dd></div>
                 <div><dt>Votes:</dt><dd>{selected.vote_totals?.total ?? (selected.upvotes !== undefined || selected.downvotes !== undefined ? Number(selected.upvotes ?? 0) + Number(selected.downvotes ?? 0) : (selected.total_votes ?? 0))}</dd></div>
-                <div><dt>Similar Individual Reports:</dt><dd>{selected.report_count ?? 0}</dd></div>
+                <div><dt>Similar Individual Reports:</dt><dd>{selected.report_count ?? selected.reports_count ?? selected.reportCount ?? selected.similar_reports_count ?? (Array.isArray(selected.reports) ? selected.reports.length : 0)}</dd></div>
               </dl>
             </aside>
           </div>
@@ -448,7 +447,7 @@ const ConcernsPage = () => {
               </div>
               <p className="admin-concern-description">{item.description}</p>
               <div className="admin-concern-meta">
-                <span className="concern-report-count">{item.report_count ?? 0} students reported</span>
+                <span className="concern-report-count">{item.report_count ?? item.reports_count ?? item.reportCount ?? item.similar_reports_count ?? (Array.isArray(item.reports) ? item.reports.length : 0)} students reported</span>
                 <span className={`concern-status concern-status-${String(item.status || '').toLowerCase()}`}>{statusLabel(item.status)}</span>
                 {item.category && <span className="concern-category">{item.category}</span>}
               </div>
