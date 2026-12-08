@@ -298,7 +298,7 @@ export const sampleConcerns = [
   },
 ]
 
-export const concernCategories = ['All', 'Facilities', 'Academic', 'Campus', 'Faculty']
+export const concernCategories = ['All', 'Facilities', 'Academic', 'Campus', 'Faculty', 'Student Services', 'Others']
 
 export const concernStatuses = ['All', 'Pending', 'Ongoing', 'Resolved', 'Overdue']
 

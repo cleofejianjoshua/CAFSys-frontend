@@ -146,7 +146,8 @@ export const StudentConcernsPage = () => {
 
         // Category filter
         const matchesCategory =
-          selectedCategory === 'All' || item.category === selectedCategory
+          selectedCategory === 'All' ||
+          String(item.category || '').toLowerCase() === selectedCategory.toLowerCase()
 
         // Status filter
         const matchesStatus =

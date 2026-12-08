@@ -191,11 +191,11 @@ const ReportsPage = () => {
             <select id="reports-concern-category" autoFocus value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>
               <option value="">Select category</option>
               <option value="Facilities">Facilities</option>
-              <option value="academic">academic</option>
-              <option value="campus">campus</option>
-              <option value="faculty">faculty</option>
-              <option value="student services">student services</option>
-              <option value="others">others</option>
+              <option value="Academic">Academic</option>
+              <option value="Campus">Campus</option>
+              <option value="Faculty">Faculty</option>
+              <option value="Student Services">Student Services</option>
+              <option value="Others">Others</option>
             </select>
           </label>
           <label htmlFor="reports-concern-title-input">Title (optional)
