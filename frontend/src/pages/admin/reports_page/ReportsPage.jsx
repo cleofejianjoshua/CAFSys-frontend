@@ -15,7 +15,7 @@ const formatColumnTitle = (column) => normalizeColumnName(column)
   .replace(/\b\w/g, (letter) => letter.toUpperCase())
   .replace(/\bId\b/g, 'ID')
 
-const formatReportValue = (column, value, report, concernsById = {}) => {
+const formatDetailValue = (column, value, report, concernsById = {}) => {
   const normalized = normalizeColumnName(column).toLowerCase()
   const breakdown = report?.vote_breakdown && typeof report.vote_breakdown === 'object'
     ? report.vote_breakdown
@@ -44,9 +44,13 @@ const formatReportValue = (column, value, report, concernsById = {}) => {
     if (breakdownTotal != null) return String(breakdownTotal)
   }
 
+  return formatReportValue(column, value)
+}
+
+const formatReportValue = (column, value) => {
   if (value == null) return ''
 
-  if (normalized === 'created at') {
+  if (normalizeColumnName(column).toLowerCase() === 'created at') {
     const date = new Date(value)
     if (!Number.isNaN(date.getTime())) {
       return date.toLocaleString([], {
@@ -67,6 +71,9 @@ const isRedundantReportColumn = (column) => (
     'description',
     'submission description',
     'id',
+    'total votes',
+    'upvotes',
+    'downvotes',
     'vote breakdown',
     'attachments',
     'attachment',
@@ -396,8 +403,8 @@ const ReportsPage = () => {
                       {isExpanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
                     </td>
                     {visibleColumns.map((column) => (
-                      <td key={column} title={formatReportValue(column, report[column], report, concernsById)}>
-                        {formatReportValue(column, report[column], report, concernsById)}
+                      <td key={column} title={formatReportValue(column, report[column])}>
+                        {formatReportValue(column, report[column])}
                       </td>
                     ))}
                   </tr>
@@ -408,7 +415,7 @@ const ReportsPage = () => {
                           {detailColumns.map((column) => (
                             <div key={column}>
                               <dt>{formatColumnTitle(column)}</dt>
-                              <dd>{formatReportValue(column, report[column], report, concernsById) || '—'}</dd>
+                              <dd>{formatDetailValue(column, report[column], report, concernsById) || '—'}</dd>
                             </div>
                           ))}
                           <div>
