@@ -98,8 +98,31 @@ const ConcernsPage = () => {
     try {
       setLoading(true)
       setErrorMsg(null)
-      const data = await adminService.listConcerns()
-      setConcerns(data.concerns || [])
+      const [data, dashboardData] = await Promise.all([
+        adminService.listConcerns(),
+        adminService.getDashboard({ limit: 100 }).catch(() => ({ recentConcerns: [] })),
+      ])
+      const dashboardCounts = new Map()
+      for (const recent of dashboardData?.recentConcerns || []) {
+        const count = recent?.report_count
+        if (count == null) continue
+        const backendId = getConcernBackendId(recent)
+        const publicId = getConcernPublicId(recent)
+        if (backendId != null) dashboardCounts.set(`id:${String(backendId)}`, count)
+        if (publicId != null) dashboardCounts.set(`pub:${String(publicId)}`, count)
+        if (recent?.title) dashboardCounts.set(`title:${recent.title.trim().toLowerCase()}`, count)
+      }
+      const enriched = (data.concerns || []).map((item) => {
+        if (item.report_count != null && Number(item.report_count) !== 0) return item
+        const backendId = getConcernBackendId(item)
+        const publicId = getConcernPublicId(item)
+        const fallbackCount =
+          (backendId != null ? dashboardCounts.get(`id:${String(backendId)}`) : undefined) ??
+          (publicId != null ? dashboardCounts.get(`pub:${String(publicId)}`) : undefined) ??
+          (item?.title ? dashboardCounts.get(`title:${item.title.trim().toLowerCase()}`) : undefined)
+        return fallbackCount != null ? { ...item, report_count: fallbackCount } : item
+      })
+      setConcerns(enriched)
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load concerns.')
     } finally {
@@ -146,6 +169,14 @@ const ConcernsPage = () => {
       setErrorMsg(null)
       const data = await adminService.getConcern(id)
       const detail = normalizeConcernDetail(data)
+      if (detail && (detail.report_count == null || Number(detail.report_count) === 0)) {
+        const matched = concerns.find(
+          (item) => String(getConcernBackendId(item)) === String(getConcernBackendId(detail) ?? id)
+        )
+        if (matched?.report_count != null) {
+          detail.report_count = matched.report_count
+        }
+      }
       setSelected(detail)
       setStatus(detail.status || '')
       setResponseText('')
