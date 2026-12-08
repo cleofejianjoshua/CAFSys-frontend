@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ChevronDown, ChevronRight, Download, X } from 'lucide-react'
+import cafsysLogoImg from '../../../assets/cafsys-logo.png'
 import adminService from '../../../services/adminService'
 import { statusLabel } from '../../../utils/status'
 import LoadingSkeleton from '../../../components/LoadingSkeleton'
@@ -118,6 +119,23 @@ const isHiddenDetailColumn = (column) => (
 const isDescriptionColumn = (column) =>
   normalizeColumnName(column).toLowerCase() === 'description'
 
+const getReportIdValues = (value) => {
+  const values = Array.isArray(value) ? value : typeof value === 'string'
+    ? value.split(/[,\n;]+/)
+    : [value]
+
+  return values
+    .map((item) => String(item ?? '').trim())
+    .filter(Boolean)
+}
+
+const getIdColumnKind = (column) => {
+  const normalized = normalizeColumnName(column).toLowerCase()
+  if (/matching.*report.*id|report.*id/.test(normalized)) return 'report'
+  if (/matching.*concern.*id|concern.*id/.test(normalized)) return 'concern'
+  return null
+}
+
 const getReportAttachments = (report) => {
   if (Array.isArray(report?.attachments)) return report.attachments
   if (report?.attachment && typeof report.attachment === 'object') return [report.attachment]
@@ -137,6 +155,7 @@ const ReportsPage = () => {
   const [creating, setCreating] = useState(false)
   const [downloadingAttachmentKey, setDownloadingAttachmentKey] = useState(null)
   const [previewAttachment, setPreviewAttachment] = useState(null)
+  const [idDetailModal, setIdDetailModal] = useState(null)
   const [errorMsg, setErrorMsg] = useState(null)
 
   const loadReports = async () => {
@@ -180,6 +199,16 @@ const ReportsPage = () => {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [showConcernForm, creating])
+
+  useEffect(() => {
+    if (!idDetailModal) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setIdDetailModal(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [idDetailModal])
 
   const update = (name) => (event) => setFilters((current) => ({ ...current, [name]: event.target.value, page: 1 }))
 
@@ -298,6 +327,47 @@ const ReportsPage = () => {
     }
     return acc
   }, {})
+
+  const openIdDetail = (kind, id, report) => {
+    const normalizedId = String(id).trim()
+
+    if (kind === 'concern') {
+      const linkedConcern =
+        concernsByKey[normalizedId.toLowerCase()] ??
+        getLinkedConcern(report, concernsByKey)
+
+      setIdDetailModal({
+        kind: 'Concern',
+        id: normalizedId,
+        title: linkedConcern?.title || report?.title || 'Concern Details',
+        description:
+          linkedConcern?.description ||
+          report?.description ||
+          'No description is available for this concern.',
+      })
+      return
+    }
+
+    const linkedReport = reports.find((item) => [
+      item?.id,
+      item?.report_id,
+      item?.public_id,
+      item?.reference_code,
+    ].some((value) => String(value ?? '').trim().toLowerCase() === normalizedId.toLowerCase()))
+
+    setIdDetailModal({
+      kind: 'Report',
+      id: normalizedId,
+      title: linkedReport?.title || report?.title || 'Report Details',
+      description:
+        linkedReport?.description ||
+        linkedReport?.['Submission Description'] ||
+        linkedReport?.submission_description ||
+        report?.description ||
+        'No description is available for this report.',
+    })
+  }
+
   const columns = reports.length ? Object.keys(reports[0]) : []
   const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
   const detailColumns = columns.filter((column) => !isHiddenDetailColumn(column))
@@ -470,7 +540,25 @@ const ReportsPage = () => {
                     </td>
                     {visibleColumns.map((column) => (
                       <td key={column} title={formatReportValue(column, report[column], report, concernsByKey)}>
-                        {formatReportValue(column, report[column], report, concernsByKey)}
+                        {getIdColumnKind(column) ? (
+                          <span className="reports-id-links">
+                            {getReportIdValues(report[column]).map((id) => (
+                              <button
+                                key={id}
+                                type="button"
+                                className="reports-id-link"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  openIdDetail(getIdColumnKind(column), id, report)
+                                }}
+                              >
+                                {id}
+                              </button>
+                            ))}
+                          </span>
+                        ) : (
+                          formatReportValue(column, report[column], report, concernsByKey)
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -558,6 +646,39 @@ const ReportsPage = () => {
       <button type="button" onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} disabled={reports.length < filters.limit}>Next</button>
     </nav>
     <span className="sr-only">{concerns.length} concerns currently loaded after the last promotion.</span>
+    {idDetailModal && (
+      <div
+        className="feedback-modal-overlay reports-id-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reports-id-modal-title"
+        onClick={() => setIdDetailModal(null)}
+      >
+        <div
+          className="feedback-modal-card reports-id-modal-card"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="feedback-modal-close"
+            onClick={() => setIdDetailModal(null)}
+            aria-label="Close modal"
+          >
+            <X size={20} />
+          </button>
+          <header className="feedback-modal-header">
+            <img src={cafsysLogoImg} alt="CAFSys Logo" className="feedback-modal-logo" />
+            <h2 id="reports-id-modal-title" className="feedback-modal-title">
+              {idDetailModal.kind} {idDetailModal.id}
+            </h2>
+          </header>
+          <div className="reports-id-modal-content">
+            <h3>{idDetailModal.title}</h3>
+            <p>{idDetailModal.description}</p>
+          </div>
+        </div>
+      </div>
+    )}
     <AttachmentPreviewModal preview={previewAttachment} onClose={closePreview} />
   </section>
 }
