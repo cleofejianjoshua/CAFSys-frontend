@@ -103,6 +103,8 @@ const isRedundantReportColumn = (column) => (
 const isHiddenDetailColumn = (column) => (
   [
     'id',
+    'description',
+    'submission description',
     'total votes',
     'upvotes',
     'downvotes',
@@ -110,12 +112,6 @@ const isHiddenDetailColumn = (column) => (
     'attachments',
     'attachment',
   ].includes(
-    normalizeColumnName(column).toLowerCase()
-  )
-)
-
-const isDescriptionColumn = (column) => (
-  ['description', 'submission description'].includes(
     normalizeColumnName(column).toLowerCase()
   )
 )
@@ -302,10 +298,7 @@ const ReportsPage = () => {
   }, {})
   const columns = reports.length ? Object.keys(reports[0]) : []
   const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
-  const detailColumns = [
-    ...columns.filter((column) => !isHiddenDetailColumn(column) && !isDescriptionColumn(column)),
-    ...columns.filter((column) => !isHiddenDetailColumn(column) && isDescriptionColumn(column)),
-  ]
+  const detailColumns = columns.filter((column) => !isHiddenDetailColumn(column))
   const sortOptions = [...new Set([...visibleColumns, filters.sortBy]
     .filter((column) => column && !isRedundantReportColumn(column)))]
 
@@ -484,10 +477,7 @@ const ReportsPage = () => {
                       <td colSpan={visibleColumns.length + 1}>
                         <dl className="reports-expanded-details">
                           {detailColumns.map((column) => (
-                            <div
-                              key={column}
-                              className={isDescriptionColumn(column) ? 'reports-detail-wide' : undefined}
-                            >
+                            <div key={column}>
                               <dt>{formatColumnTitle(column)}</dt>
                               <dd>{formatReportValue(column, report[column], report, concernsByKey) || '—'}</dd>
                             </div>
