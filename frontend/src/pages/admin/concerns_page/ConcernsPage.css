@@ -212,9 +212,9 @@
 }
 
 .concern-status-pending {
-  border-color: #e2e8f0;
-  background: #f8fafc;
-  color: #64748b;
+  border-color: #fed7aa;
+  background: #fff7ed;
+  color: #c2410c;
 }
 
 .concern-status-resolved {
