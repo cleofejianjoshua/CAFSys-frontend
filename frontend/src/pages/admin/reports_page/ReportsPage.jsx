@@ -103,7 +103,6 @@ const isRedundantReportColumn = (column) => (
 const isHiddenDetailColumn = (column) => (
   [
     'id',
-    'description',
     'submission description',
     'total votes',
     'upvotes',
@@ -115,6 +114,9 @@ const isHiddenDetailColumn = (column) => (
     normalizeColumnName(column).toLowerCase()
   )
 )
+
+const isDescriptionColumn = (column) =>
+  normalizeColumnName(column).toLowerCase() === 'description'
 
 const getReportAttachments = (report) => {
   if (Array.isArray(report?.attachments)) return report.attachments
@@ -477,7 +479,10 @@ const ReportsPage = () => {
                       <td colSpan={visibleColumns.length + 1}>
                         <dl className="reports-expanded-details">
                           {detailColumns.map((column) => (
-                            <div key={column}>
+                            <div
+                              key={column}
+                              className={isDescriptionColumn(column) ? 'reports-detail-wide' : undefined}
+                            >
                               <dt>{formatColumnTitle(column)}</dt>
                               <dd>{formatReportValue(column, report[column], report, concernsByKey) || '—'}</dd>
                             </div>
