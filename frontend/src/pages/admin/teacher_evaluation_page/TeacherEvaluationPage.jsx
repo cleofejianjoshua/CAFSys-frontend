@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Search } from 'lucide-react'
+import { Plus, Search, X } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import './TeacherEvaluationPage.css'
 
@@ -19,6 +19,7 @@ const formatDate = (value) => {
 
 const TeacherEvaluationPage = () => {
   const [teachers, setTeachers] = useState([])
+  const [totalStudents, setTotalStudents] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
@@ -36,6 +37,14 @@ const TeacherEvaluationPage = () => {
       setErrorMsg(null)
       const data = await adminService.listEvaluations({ limit: 100 })
       setTeachers(data.teachers || data.evaluations || data.results || [])
+      const uniqueStudents =
+        data.total_students ??
+        data.unique_students ??
+        data.student_count ??
+        data.summary?.total_students ??
+        data.stats?.total_students ??
+        null
+      setTotalStudents(uniqueStudents != null ? Number(uniqueStudents) : null)
     } catch (error) {
       setTeachers([])
       setErrorMsg(error.message || 'Unable to load evaluation results.')
@@ -47,6 +56,21 @@ const TeacherEvaluationPage = () => {
   useEffect(() => {
     loadTeachers()
   }, [])
+
+  const closeAddModal = () => {
+    if (submittingTeacher) return
+    setShowAddForm(false)
+    setErrorMsg(null)
+  }
+
+  useEffect(() => {
+    if (!showAddForm) return undefined
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') closeAddModal()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showAddForm, submittingTeacher])
 
   const handleAddTeacher = async (event) => {
     event.preventDefault()
@@ -119,16 +143,26 @@ const TeacherEvaluationPage = () => {
     setPage(1)
   }, [searchTerm, pageSize])
 
+  const getTeacherResponseCount = (teacher) =>
+    Number(
+      teacher.student_count ??
+        teacher.unique_students ??
+        teacher.evaluation_count ??
+        teacher.responses ??
+        teacher.response_count ??
+        teacher.total_responses ??
+        0
+    )
+
   const totalResponses = teachers.reduce(
-    (total, teacher) =>
-      total + Number(teacher.response_count ?? teacher.responses ?? teacher.total_responses ?? 0),
+    (total, teacher) => total + getTeacherResponseCount(teacher),
     0
   )
   const evaluatedCount = teachers.filter(
     (teacher) =>
       teacher.already_evaluated ||
       teacher.evaluated ||
-      Number(teacher.response_count ?? teacher.responses ?? teacher.total_responses ?? 0) > 0
+      getTeacherResponseCount(teacher) > 0
   ).length
   const pendingCount = teachers.length - evaluatedCount
   const completion = teachers.length
@@ -152,80 +186,105 @@ const TeacherEvaluationPage = () => {
             type="button"
             className="evaluation-add-btn"
             onClick={() => {
-              setShowAddForm((prev) => !prev)
+              setShowAddForm(true)
               setErrorMsg(null)
               setSuccessMsg(null)
             }}
           >
             <Plus size={14} aria-hidden="true" />
-            {showAddForm ? 'Close Form' : 'Add Teacher'}
+            Add Teacher
           </button>
         </header>
 
         {showAddForm && (
-          <form className="evaluation-teacher-form" onSubmit={handleAddTeacher}>
-            <h2>Add Teacher for Evaluation</h2>
-            <p>Create a new active teacher available for student evaluation.</p>
-            <label>
-              <span>Teacher Name</span>
-              <input
-                type="text"
-                value={teacherName}
-                onChange={(event) => setTeacherName(event.target.value)}
-                placeholder="e.g. Dr. Jane Doe"
-                maxLength={200}
-                disabled={submittingTeacher}
-                required
-              />
-            </label>
-            <label>
-              <span>Department</span>
-              <select
-                value={teacherDepartment}
-                onChange={(event) => setTeacherDepartment(event.target.value)}
-                disabled={submittingTeacher}
-                required
-              >
-                <option value="" disabled>
-                  Select department
-                </option>
-                {DEPARTMENT_OPTIONS.map((dept) => (
-                  <option key={dept} value={dept}>
-                    {dept}
+          <div
+            className="evaluation-teacher-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-teacher-modal-title"
+            aria-describedby="add-teacher-modal-help"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) closeAddModal()
+            }}
+          >
+            <form className="evaluation-teacher-form" onSubmit={handleAddTeacher}>
+              <header className="evaluation-teacher-modal-header">
+                <div>
+                  <h2 id="add-teacher-modal-title">Add Teacher for Evaluation</h2>
+                  <p id="add-teacher-modal-help">
+                    Create a new active teacher available for student evaluation.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="evaluation-teacher-close"
+                  onClick={closeAddModal}
+                  disabled={submittingTeacher}
+                  aria-label="Close dialog"
+                >
+                  <X size={20} />
+                </button>
+              </header>
+              {errorMsg && <p className="evaluation-teacher-modal-error" role="alert">{errorMsg}</p>}
+              <label>
+                <span>Teacher Name</span>
+                <input
+                  type="text"
+                  autoFocus
+                  value={teacherName}
+                  onChange={(event) => setTeacherName(event.target.value)}
+                  placeholder="e.g. Dr. Jane Doe"
+                  maxLength={200}
+                  disabled={submittingTeacher}
+                  required
+                />
+              </label>
+              <label>
+                <span>Department</span>
+                <select
+                  value={teacherDepartment}
+                  onChange={(event) => setTeacherDepartment(event.target.value)}
+                  disabled={submittingTeacher}
+                  required
+                >
+                  <option value="" disabled>
+                    Select department
                   </option>
-                ))}
-              </select>
-            </label>
-            <div className="evaluation-teacher-form-actions">
-              <button
-                type="button"
-                className="evaluation-cancel-btn"
-                onClick={() => {
-                  setShowAddForm(false)
-                  setErrorMsg(null)
-                }}
-                disabled={submittingTeacher}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="evaluation-add-btn"
-                disabled={submittingTeacher}
-              >
-                {submittingTeacher ? 'Adding...' : 'Save Teacher'}
-              </button>
-            </div>
-          </form>
+                  {DEPARTMENT_OPTIONS.map((dept) => (
+                    <option key={dept} value={dept}>
+                      {dept}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="evaluation-teacher-form-actions">
+                <button
+                  type="button"
+                  className="evaluation-cancel-btn"
+                  onClick={closeAddModal}
+                  disabled={submittingTeacher}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="evaluation-add-btn"
+                  disabled={submittingTeacher}
+                >
+                  {submittingTeacher ? 'Adding...' : 'Save Teacher'}
+                </button>
+              </div>
+            </form>
+          </div>
         )}
 
-        {errorMsg && <p className="evaluation-results-error" role="alert">{errorMsg}</p>}
+        {errorMsg && !showAddForm && <p className="evaluation-results-error" role="alert">{errorMsg}</p>}
         {successMsg && <p className="evaluation-results-success" role="status">{successMsg}</p>}
 
         <div className="evaluation-stats" aria-label="Evaluation summary">
           <div className="evaluation-stat">
-            <span>Total Responses</span>
-            <strong>{totalResponses}</strong>
+            <span>Students Evaluated</span>
+            <strong>{totalStudents ?? totalResponses}</strong>
           </div>
           <div className="evaluation-stat">
             <span>Overall Completion</span>
@@ -274,11 +333,7 @@ const TeacherEvaluationPage = () => {
                 ) : visibleTeachers.length ? (
                   visibleTeachers.map((teacher, index) => {
                     const id = teacher.teacher_id || teacher.id || `${safePage}-${index}`
-                    const responses =
-                      teacher.responses ??
-                      teacher.response_count ??
-                      teacher.total_responses ??
-                      0
+                    const responses = getTeacherResponseCount(teacher)
                     const average =
                       teacher.avg_rating ??
                       teacher.average_rating ??
