@@ -52,14 +52,17 @@ const ConcernDetailSkeleton = () => (
   </div>
 )
 
+const firstNonEmptyArray = (...candidates) =>
+  candidates.find((item) => Array.isArray(item) && item.length > 0) || []
+
 const normalizeConcernDetail = (data) => {
   const base = data?.concern || data
   if (!base) return null
   return {
     ...base,
-    allowedStatuses: base.allowedStatuses || data?.allowedStatuses || [],
-    responses: base.responses || data?.responses || data?.updates || [],
-    attachments: base.attachments || data?.attachments || [],
+    allowedStatuses: firstNonEmptyArray(base.allowedStatuses, data?.allowedStatuses),
+    responses: firstNonEmptyArray(base.responses, data?.responses, data?.updates),
+    attachments: firstNonEmptyArray(base.attachments, data?.attachments),
     vote_totals: base.vote_totals || data?.vote_totals,
   }
 }
@@ -176,7 +179,14 @@ const ConcernsPage = () => {
       let refreshError = null
       try {
         const data = await adminService.getConcern(backendId)
-        setSelected(normalizeConcernDetail(data))
+        const refreshed = normalizeConcernDetail(data)
+        setSelected((current) => {
+          if (!refreshed) return current
+          const responses = refreshed.responses.length
+            ? refreshed.responses
+            : current?.responses || []
+          return { ...refreshed, responses }
+        })
       } catch (error) {
         refreshError = error
       }
@@ -219,8 +229,15 @@ const ConcernsPage = () => {
       }))
       setSuccessMsg(`Status updated to ${statusLabel(status)}.`)
       try {
-        const refreshed = await adminService.getConcern(backendId)
-        setSelected(normalizeConcernDetail(refreshed))
+        const refreshedData = await adminService.getConcern(backendId)
+        const refreshed = normalizeConcernDetail(refreshedData)
+        setSelected((current) => {
+          if (!refreshed) return current
+          const responses = refreshed.responses.length
+            ? refreshed.responses
+            : current?.responses || []
+          return { ...refreshed, responses }
+        })
       } catch {
         // Keep optimistic update if detail refresh fails
       }
@@ -292,8 +309,7 @@ const ConcernsPage = () => {
                 <div className="official-response-status-controls">
                   <label htmlFor="admin-status">Status</label>
                   <select id="admin-status" value={status} onChange={(event) => setStatus(event.target.value)}>
-                    <option value={selected.status}>{statusLabel(selected.status)}</option>
-                    {(selected.allowedStatuses || ['Pending', 'Ongoing', 'Resolved', 'Overdue']).filter((option) => option !== selected.status).map((option) => (
+                    {[...new Set([selected.status, 'Pending', 'Ongoing', 'Resolved', 'Overdue'].filter(Boolean))].map((option) => (
                       <option key={option} value={option}>{statusLabel(option)}</option>
                     ))}
                   </select>
