@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { ChevronDown, ChevronRight, Download, X } from 'lucide-react'
 import adminService from '../../../services/adminService'
+import { statusLabel } from '../../../utils/status'
 import LoadingSkeleton from '../../../components/LoadingSkeleton'
 import AttachmentPreviewModal, {
   isImageAttachment,
@@ -19,10 +20,52 @@ const formatColumnTitle = (column) => normalizeColumnName(column)
   .replace(/\b\w/g, (letter) => letter.toUpperCase())
   .replace(/\bId\b/g, 'ID')
 
-const formatReportValue = (column, value) => {
+const getLinkedConcern = (report, concernsByKey = {}) => {
+  const candidates = [
+    report?.concern_id,
+    report?.concernId,
+    report?.concern?.id,
+    report?.concern?.public_id,
+    report?.public_id,
+  ].filter((val) => val != null && String(val).trim() !== '')
+
+  for (const candidate of candidates) {
+    const match = concernsByKey[String(candidate).trim().toLowerCase()]
+    if (match) return match
+  }
+
+  const matchingConcernIds = report?.matching_concern_ids ?? report?.matchingConcernIds
+  const idList = Array.isArray(matchingConcernIds)
+    ? matchingConcernIds
+    : typeof matchingConcernIds === 'string'
+      ? matchingConcernIds.split(',').map((item) => item.trim()).filter(Boolean)
+      : []
+
+  for (const cid of idList) {
+    const match = concernsByKey[String(cid).toLowerCase()]
+    if (match) return match
+  }
+
+  if (report?.title) {
+    const titleMatch = concernsByKey[`title:${String(report.title).trim().toLowerCase()}`]
+    if (titleMatch) return titleMatch
+  }
+
+  return report?.concern && typeof report.concern === 'object' ? report.concern : null
+}
+
+const formatReportValue = (column, value, report, concernsByKey = {}) => {
+  const normalized = normalizeColumnName(column).toLowerCase()
+
+  if (normalized === 'status') {
+    const linked = getLinkedConcern(report, concernsByKey)
+    const rawStatus = linked?.status ?? value
+    return rawStatus ? statusLabel(rawStatus) : ''
+  }
+
   if (value == null) return ''
 
-  if (normalizeColumnName(column).toLowerCase() === 'created at') {
+  if (normalized === 'created at') {
     const date = new Date(value)
     if (!Number.isNaN(date.getTime())) {
       return date.toLocaleString([], {
@@ -98,7 +141,12 @@ const ReportsPage = () => {
     try {
       setLoading(true)
       setErrorMsg(null)
-      setData(await adminService.listReports(filters))
+      const [reportsData, concernsData] = await Promise.all([
+        adminService.listReports(filters),
+        adminService.listConcerns().catch(() => ({ concerns: [] })),
+      ])
+      setData(reportsData)
+      setConcerns(concernsData.concerns || [])
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load reports.')
     } finally {
@@ -107,6 +155,12 @@ const ReportsPage = () => {
   }
 
   useEffect(() => { loadReports() }, [filters])
+
+  useEffect(() => {
+    const handleConcernsUpdated = () => loadReports()
+    window.addEventListener('admin-concerns-updated', handleConcernsUpdated)
+    return () => window.removeEventListener('admin-concerns-updated', handleConcernsUpdated)
+  }, [filters])
 
   useEffect(() => {
     if (!showConcernForm) return undefined
@@ -218,6 +272,23 @@ const ReportsPage = () => {
   }
 
   const reports = data.reports || []
+  const concernsByKey = concerns.reduce((acc, concern) => {
+    const keys = [
+      concern?.id,
+      concern?.concern_id,
+      concern?.public_id,
+      concern?.reference_code,
+    ]
+    for (const key of keys) {
+      if (key != null && String(key).trim() !== '') {
+        acc[String(key).trim().toLowerCase()] = concern
+      }
+    }
+    if (concern?.title) {
+      acc[`title:${String(concern.title).trim().toLowerCase()}`] = concern
+    }
+    return acc
+  }, {})
   const columns = reports.length ? Object.keys(reports[0]) : []
   const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
   const detailColumns = [
@@ -392,8 +463,8 @@ const ReportsPage = () => {
                       {isExpanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
                     </td>
                     {visibleColumns.map((column) => (
-                      <td key={column} title={formatReportValue(column, report[column])}>
-                        {formatReportValue(column, report[column])}
+                      <td key={column} title={formatReportValue(column, report[column], report, concernsByKey)}>
+                        {formatReportValue(column, report[column], report, concernsByKey)}
                       </td>
                     ))}
                   </tr>
@@ -407,7 +478,7 @@ const ReportsPage = () => {
                               className={isDescriptionColumn(column) ? 'reports-detail-wide' : undefined}
                             >
                               <dt>{formatColumnTitle(column)}</dt>
-                              <dd>{formatReportValue(column, report[column]) || '—'}</dd>
+                              <dd>{formatReportValue(column, report[column], report, concernsByKey) || '—'}</dd>
                             </div>
                           ))}
                           <div className="reports-detail-wide">
