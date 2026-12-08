@@ -15,10 +15,38 @@ const formatColumnTitle = (column) => normalizeColumnName(column)
   .replace(/\b\w/g, (letter) => letter.toUpperCase())
   .replace(/\bId\b/g, 'ID')
 
-const formatReportValue = (column, value) => {
+const formatReportValue = (column, value, report, concernsById = {}) => {
+  const normalized = normalizeColumnName(column).toLowerCase()
+  const breakdown = report?.vote_breakdown && typeof report.vote_breakdown === 'object'
+    ? report.vote_breakdown
+    : null
+  const linkedConcernId =
+    report?.concern_id ?? report?.concernId ?? report?.concern?.id ?? null
+  const linkedConcern =
+    (linkedConcernId != null ? concernsById[String(linkedConcernId)] : null) ||
+    (report?.concern && typeof report.concern === 'object' ? report.concern : null)
+
+  if (normalized === 'upvotes' && (value == null || Number(value) === 0)) {
+    const val = breakdown?.upvotes ?? breakdown?.up ?? linkedConcern?.upvotes
+    if (val != null) return String(val)
+  }
+  if (normalized === 'downvotes' && (value == null || Number(value) === 0)) {
+    const val = breakdown?.downvotes ?? breakdown?.down ?? linkedConcern?.downvotes
+    if (val != null) return String(val)
+  }
+  if (normalized === 'total votes' && (value == null || Number(value) === 0)) {
+    const linkedTotal =
+      linkedConcern?.total_votes ??
+      (linkedConcern && (linkedConcern.upvotes != null || linkedConcern.downvotes != null)
+        ? Number(linkedConcern.upvotes ?? 0) - Number(linkedConcern.downvotes ?? 0)
+        : null)
+    const breakdownTotal = breakdown?.total_votes ?? breakdown?.total ?? linkedTotal
+    if (breakdownTotal != null) return String(breakdownTotal)
+  }
+
   if (value == null) return ''
 
-  if (normalizeColumnName(column).toLowerCase() === 'created at') {
+  if (normalized === 'created at') {
     const date = new Date(value)
     if (!Number.isNaN(date.getTime())) {
       return date.toLocaleString([], {
@@ -39,9 +67,6 @@ const isRedundantReportColumn = (column) => (
     'description',
     'submission description',
     'id',
-    'total votes',
-    'upvotes',
-    'downvotes',
     'vote breakdown',
     'attachments',
     'attachment',
@@ -84,7 +109,12 @@ const ReportsPage = () => {
     try {
       setLoading(true)
       setErrorMsg(null)
-      setData(await adminService.listReports(filters))
+      const [reportsData, concernsData] = await Promise.all([
+        adminService.listReports(filters),
+        adminService.listConcerns().catch(() => ({ concerns: [] })),
+      ])
+      setData(reportsData)
+      setConcerns(concernsData.concerns || [])
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load reports.')
     } finally {
@@ -190,6 +220,11 @@ const ReportsPage = () => {
   }
 
   const reports = data.reports || []
+  const concernsById = concerns.reduce((acc, concern) => {
+    if (concern?.id != null) acc[String(concern.id)] = concern
+    if (concern?.public_id != null) acc[String(concern.public_id)] = concern
+    return acc
+  }, {})
   const columns = reports.length ? Object.keys(reports[0]) : []
   const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
   const detailColumns = columns.filter((column) => !isHiddenDetailColumn(column))
@@ -361,8 +396,8 @@ const ReportsPage = () => {
                       {isExpanded ? <ChevronDown size={16} aria-hidden="true" /> : <ChevronRight size={16} aria-hidden="true" />}
                     </td>
                     {visibleColumns.map((column) => (
-                      <td key={column} title={formatReportValue(column, report[column])}>
-                        {formatReportValue(column, report[column])}
+                      <td key={column} title={formatReportValue(column, report[column], report, concernsById)}>
+                        {formatReportValue(column, report[column], report, concernsById)}
                       </td>
                     ))}
                   </tr>
@@ -373,7 +408,7 @@ const ReportsPage = () => {
                           {detailColumns.map((column) => (
                             <div key={column}>
                               <dt>{formatColumnTitle(column)}</dt>
-                              <dd>{formatReportValue(column, report[column]) || '—'}</dd>
+                              <dd>{formatReportValue(column, report[column], report, concernsById) || '—'}</dd>
                             </div>
                           ))}
                           <div>
