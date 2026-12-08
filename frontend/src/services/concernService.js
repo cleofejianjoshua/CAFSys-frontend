@@ -33,6 +33,14 @@ export const concernService = {
     )
     return response.data
   },
+
+  async downloadResponseAttachment(concernId, responseId, attachmentId) {
+    const response = await api.get(
+      `/concerns/${concernId}/responses/${responseId}/attachments/${attachmentId}`,
+      { responseType: 'blob' }
+    )
+    return response.data
+  },
 }
 
 export default concernService

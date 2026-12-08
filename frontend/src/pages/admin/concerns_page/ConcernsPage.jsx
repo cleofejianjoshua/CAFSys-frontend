@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp, Download, Search, ShieldCheck } from 'lucide-react'
 import adminService from '../../../services/adminService'
@@ -88,6 +88,8 @@ const ConcernsPage = () => {
   const [selected, setSelected] = useState(null)
   const [detailLoading, setDetailLoading] = useState(true)
   const [responseText, setResponseText] = useState('')
+  const [responseFiles, setResponseFiles] = useState([])
+  const responseFilesRef = useRef(null)
   const [status, setStatus] = useState('')
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState(null)
@@ -185,6 +187,8 @@ const ConcernsPage = () => {
       setSelected(detail)
       setStatus(detail.status || '')
       setResponseText('')
+      setResponseFiles([])
+      if (responseFilesRef.current) responseFilesRef.current.value = ''
       if (!concernId) navigate(`/admin/concerns/${getConcernBackendId(detail) ?? id}`, { replace: false })
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load concern details.')
@@ -201,7 +205,7 @@ const ConcernsPage = () => {
       setErrorMsg(null)
       const payload = { response: responseText.trim() }
       const backendId = getConcernBackendId(selected)
-      const result = await adminService.respondToConcern(backendId, payload)
+      const result = await adminService.respondToConcern(backendId, payload, responseFiles)
       const newResponse = result?.response || {
         title: 'Official Department Response Update',
         response_text: payload.response,
@@ -212,6 +216,8 @@ const ConcernsPage = () => {
         responses: [newResponse, ...(Array.isArray(current.responses) ? current.responses : [])],
       }))
       setResponseText('')
+      setResponseFiles([])
+      if (responseFilesRef.current) responseFilesRef.current.value = ''
       setSuccessMsg('Response sent successfully.')
       let refreshError = null
       try {
@@ -317,6 +323,31 @@ const ConcernsPage = () => {
     }
   }
 
+  const handleDownloadResponseAttachment = async (item, attachment) => {
+    if (!selected || !item?.id || !attachment?.id) return
+    const downloadKey = `response-${attachment.id}`
+    try {
+      setDownloadingId(downloadKey)
+      setErrorMsg(null)
+      const blob = await adminService.downloadResponseAttachment(
+        getConcernBackendId(selected),
+        item.id,
+        attachment.id,
+      )
+      const filename = attachment.original_name || `attachment-${attachment.id}`
+      if (isImageAttachment(attachment)) {
+        const url = URL.createObjectURL(blob)
+        setPreviewAttachment({ name: filename, url, revokeOnClose: true })
+      } else {
+        triggerBlobDownload(blob, filename)
+      }
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to download response attachment.')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
   const categories = useMemo(() => {
     const values = [...new Set(concerns.map((item) => item.category).filter(Boolean))]
     return ['All', ...values]
@@ -403,6 +434,20 @@ const ConcernsPage = () => {
                     placeholder="Write your response here..."
                     required
                   />
+                  <label className="official-response-attachments" htmlFor="admin-response-attachments">
+                    Attach files (up to 5, 5 MB each)
+                    <input
+                      ref={responseFilesRef}
+                      id="admin-response-attachments"
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.gif,.webp,.pdf"
+                      multiple
+                      onChange={(event) => setResponseFiles(Array.from(event.target.files || []))}
+                    />
+                    {responseFiles.length > 0 && (
+                      <span>{responseFiles.map((file) => file.name).join(', ')}</span>
+                    )}
+                  </label>
                   <button type="submit" disabled={saving || !responseText.trim()}>
                     {saving ? 'Sending...' : 'Send Response'}
                   </button>
@@ -419,6 +464,23 @@ const ConcernsPage = () => {
                         <h3>{getResponseTitle(item)}</h3>
                         <time>{formatDate(item.created_at || item.updated_at)}</time>
                         <p>{item.response_text || item.response || item.description}</p>
+                        {Array.isArray(item.attachments) && item.attachments.length > 0 && (
+                          <ul className="concern-attachments-list" aria-label="Response attachments">
+                            {item.attachments.map((attachment) => (
+                              <li key={attachment.id}>
+                                <button
+                                  type="button"
+                                  className="concern-attachment-btn"
+                                  disabled={downloadingId === `response-${attachment.id}`}
+                                  onClick={() => handleDownloadResponseAttachment(item, attachment)}
+                                >
+                                  <Download size={14} aria-hidden="true" />
+                                  <span>{attachment.original_name}</span>
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     </article>
                   ))}

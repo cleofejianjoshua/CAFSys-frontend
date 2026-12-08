@@ -622,6 +622,26 @@
   line-height: 1.5;
 }
 
+.official-response-attachments {
+  display: grid;
+  width: 100%;
+  gap: 0.35rem;
+  color: #334155;
+  font-size: 0.875rem;
+}
+
+.official-response-attachments input {
+  max-width: 100%;
+  color: #475569;
+  font: inherit;
+}
+
+.official-response-attachments span {
+  overflow-wrap: anywhere;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
 .official-response-form textarea::placeholder {
   color: #98a3b7;
 }
