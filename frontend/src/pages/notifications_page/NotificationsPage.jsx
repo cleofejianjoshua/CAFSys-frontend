@@ -57,7 +57,7 @@ export const NotificationsPage = ({ role }) => {
   )
 
   return (
-    <main className="notifications-page container" aria-labelledby="notifications-title">
+    <main className="notifications-page" aria-labelledby="notifications-title">
       <header className="notifications-header">
         <div>
           <h1 id="notifications-title">Notifications</h1>

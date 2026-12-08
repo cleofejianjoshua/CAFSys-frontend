@@ -35,19 +35,19 @@
 
 .concern-board-header h1 {
   margin: 0 0 0.4rem 0;
-  color: #2b3e83;
-  font-size: 2rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  color: var(--color-primary);
+  font-size: clamp(1.75rem, 2.6vw, 2.15rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
 }
 
 .concern-board-subtitle {
   margin: 0;
-  color: #55688a;
-  font-size: 0.95rem;
+  color: #4b5b78;
+  font-size: 0.98rem;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.55;
 }
 
 .concern-search {
@@ -482,9 +482,10 @@
 
 .concern-detail-main h1 {
   margin: 0.2rem 0 1.25rem 0;
-  color: #2b3e83;
-  font-size: 2.2rem;
-  font-weight: 800;
+  color: var(--color-primary);
+  font-size: clamp(1.75rem, 2.6vw, 2.15rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
   line-height: 1.2;
 }
 
