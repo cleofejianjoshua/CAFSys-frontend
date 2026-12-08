@@ -100,7 +100,7 @@ const ConcernsPage = () => {
       setErrorMsg(null)
       const [data, dashboardData] = await Promise.all([
         adminService.listConcerns(),
-        adminService.getDashboard({ limit: 100 }).catch(() => ({ recentConcerns: [] })),
+        adminService.getDashboard().catch(() => ({ recentConcerns: [] })),
       ])
       const dashboardCounts = new Map()
       for (const recent of dashboardData?.recentConcerns || []) {
