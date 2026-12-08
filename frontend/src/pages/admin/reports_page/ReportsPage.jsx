@@ -376,7 +376,8 @@ const ReportsPage = () => {
           <option value="Facilities">Facilities</option>
           <option value="Academic">Academic</option>
           <option value="Campus">Campus</option>
-          <option value="Faculties">Faculty</option>
+          <option value="Faculty">Faculty</option>
+          <option value="Student Services">Student Services</option>
           <option value="Others">Others</option>
         </select>
       </label>
@@ -384,7 +385,9 @@ const ReportsPage = () => {
         <select id="reports-status" value={filters.status} onChange={update('status')}>
           <option value="">All statuses</option>
           <option value="Pending">Pending</option>
-          <option value="Completed">Completed</option>
+          <option value="Ongoing">Ongoing</option>
+          <option value="Resolved">Resolved</option>
+          <option value="Overdue">Overdue</option>
         </select>
       </label>
       <label htmlFor="reports-sort-by">Sort by
