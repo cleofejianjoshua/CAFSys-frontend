@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import { ChevronDown, ChevronRight, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, Download, X } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import LoadingSkeleton from '../../../components/LoadingSkeleton'
 import './ReportsPage.css'
@@ -43,10 +43,32 @@ const isRedundantReportColumn = (column) => (
     'upvotes',
     'downvotes',
     'vote breakdown',
+    'attachments',
+    'attachment',
   ].includes(
     normalizeColumnName(column).toLowerCase()
   )
 )
+
+const isHiddenDetailColumn = (column) => (
+  [
+    'id',
+    'total votes',
+    'upvotes',
+    'downvotes',
+    'vote breakdown',
+    'attachments',
+    'attachment',
+  ].includes(
+    normalizeColumnName(column).toLowerCase()
+  )
+)
+
+const getReportAttachments = (report) => {
+  if (Array.isArray(report?.attachments)) return report.attachments
+  if (report?.attachment && typeof report.attachment === 'object') return [report.attachment]
+  return []
+}
 
 const ReportsPage = () => {
   const [filters, setFilters] = useState({ search: '', category: '', status: '', sortBy: '', sortOrder: '', page: 1, limit: 10 })
@@ -58,6 +80,7 @@ const ReportsPage = () => {
   const [showConcernForm, setShowConcernForm] = useState(false)
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
+  const [downloadingAttachmentKey, setDownloadingAttachmentKey] = useState(null)
   const [errorMsg, setErrorMsg] = useState(null)
 
   const loadReports = async () => {
@@ -108,6 +131,36 @@ const ReportsPage = () => {
       : [...current, id])
   }
 
+  const handleDownloadAttachment = async (report, attachment, key) => {
+    if (!attachment) return
+    const directUrl = attachment.url || attachment.file_url || attachment.download_url
+    if (directUrl) {
+      window.open(directUrl, '_blank', 'noopener,noreferrer')
+      return
+    }
+    if (!attachment.id) return
+
+    try {
+      setDownloadingAttachmentKey(key)
+      setErrorMsg(null)
+      const blob = report?.concern_id
+        ? await adminService.downloadAttachment(report.concern_id, attachment.id)
+        : await adminService.downloadReportAttachment(report.id, attachment.id)
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = attachment.original_name || attachment.name || attachment.file_name || `attachment-${attachment.id}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to download attachment.')
+    } finally {
+      setDownloadingAttachmentKey(null)
+    }
+  }
+
   const createConcern = async (event) => {
     event.preventDefault()
     if (selectedReportIds.length === 0) return
@@ -142,7 +195,7 @@ const ReportsPage = () => {
   const reports = data.reports || []
   const columns = reports.length ? Object.keys(reports[0]) : []
   const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
-  const detailColumns = columns.filter((column) => normalizeColumnName(column).toLowerCase() !== 'id')
+  const detailColumns = columns.filter((column) => !isHiddenDetailColumn(column))
   const sortOptions = [...new Set([...visibleColumns, filters.sortBy]
     .filter((column) => column && !isRedundantReportColumn(column)))]
 
@@ -319,16 +372,61 @@ const ReportsPage = () => {
                   {isExpanded && (
                     <tr className="reports-expanded-row">
                       <td colSpan={visibleColumns.length + 1}>
-                        {detailColumns.length > 0 ? (
-                          <dl className="reports-expanded-details">
-                            {detailColumns.map((column) => (
-                              <div key={column}>
-                                <dt>{formatColumnTitle(column)}</dt>
-                                <dd>{formatReportValue(column, report[column]) || '—'}</dd>
-                              </div>
-                            ))}
-                          </dl>
-                        ) : <p>No additional report details.</p>}
+                        <dl className="reports-expanded-details">
+                          {detailColumns.map((column) => (
+                            <div key={column}>
+                              <dt>{formatColumnTitle(column)}</dt>
+                              <dd>{formatReportValue(column, report[column]) || '—'}</dd>
+                            </div>
+                          ))}
+                          <div>
+                            <dt>Attachments</dt>
+                            <dd>
+                              {getReportAttachments(report).length > 0 ? (
+                                <ul className="reports-attachments-list">
+                                  {getReportAttachments(report).map((attachment, attIndex) => {
+                                    const attKey = `${id}-${attachment.id ?? attIndex}`
+                                    const label =
+                                      attachment.original_name ||
+                                      attachment.name ||
+                                      attachment.file_name ||
+                                      `Attachment ${attIndex + 1}`
+                                    const canDownload = Boolean(
+                                      attachment.url ||
+                                        attachment.file_url ||
+                                        attachment.download_url ||
+                                        attachment.id
+                                    )
+                                    return (
+                                      <li key={attKey}>
+                                        {canDownload ? (
+                                          <button
+                                            type="button"
+                                            className="reports-attachment-btn"
+                                            disabled={downloadingAttachmentKey === attKey}
+                                            onClick={() => handleDownloadAttachment(report, attachment, attKey)}
+                                          >
+                                            <Download size={13} aria-hidden="true" />
+                                            <span>{label}</span>
+                                            {typeof attachment.size_bytes === 'number' && (
+                                              <span className="reports-attachment-size">
+                                                ({Math.max(1, Math.round(attachment.size_bytes / 1024))} KB)
+                                              </span>
+                                            )}
+                                          </button>
+                                        ) : (
+                                          <span>{label}</span>
+                                        )}
+                                      </li>
+                                    )
+                                  })}
+                                </ul>
+                              ) : (
+                                'No attachments'
+                              )}
+                            </dd>
+                          </div>
+                        </dl>
                       </td>
                     </tr>
                   )}

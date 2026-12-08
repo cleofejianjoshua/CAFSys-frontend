@@ -144,9 +144,42 @@
 
 .concern-attachments ul {
   margin: 0.5rem 0;
-  padding-left: 1.25rem;
-  color: #475569;
-  font-size: 0.875rem;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.concern-attachment-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border: 1.5px solid #8fa2d4;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #2b3e83;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.concern-attachment-btn:hover:not(:disabled) {
+  background-color: #ebf0ff;
+  border-color: #37489c;
+}
+
+.concern-attachment-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.concern-attachment-size {
+  color: #64748b;
+  font-weight: 400;
+  font-size: 0.78rem;
 }
 
 /* Sidebar Details */

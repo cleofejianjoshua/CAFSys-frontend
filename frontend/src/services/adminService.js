@@ -64,6 +64,22 @@ export const adminService = {
     const response = await api.get('/admin/teachers/evaluations', { params })
     return response.data
   },
+
+  async downloadAttachment(concernId, attachmentId) {
+    const response = await api.get(
+      `/admin/concerns/${concernId}/attachments/${attachmentId}`,
+      { responseType: 'blob' }
+    )
+    return response.data
+  },
+
+  async downloadReportAttachment(reportId, attachmentId) {
+    const response = await api.get(
+      `/admin/reports/${reportId}/attachments/${attachmentId}`,
+      { responseType: 'blob' }
+    )
+    return response.data
+  },
 }
 
 export default adminService

@@ -675,3 +675,44 @@
     justify-content: space-between;
   }
 }
+
+.reports-attachments-list {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.reports-attachment-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #8fa2d4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #2b3e83;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.reports-attachment-btn:hover:not(:disabled) {
+  background: #ebf0ff;
+  border-color: #37489c;
+}
+
+.reports-attachment-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reports-attachment-size {
+  color: #64748b;
+  font-weight: 400;
+  font-size: 0.74rem;
+}

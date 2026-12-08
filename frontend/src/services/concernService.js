@@ -25,6 +25,14 @@ export const concernService = {
     const response = await api.delete(`/concerns/${id}/vote`)
     return response.data
   },
+
+  async downloadAttachment(concernId, attachmentId) {
+    const response = await api.get(
+      `/concerns/${concernId}/attachments/${attachmentId}`,
+      { responseType: 'blob' }
+    )
+    return response.data
+  },
 }
 
 export default concernService

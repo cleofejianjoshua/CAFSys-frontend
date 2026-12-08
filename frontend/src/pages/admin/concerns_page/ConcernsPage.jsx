@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ChevronDown, ChevronUp, Search, ShieldCheck } from 'lucide-react'
+import { ChevronDown, ChevronUp, Download, Search, ShieldCheck } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import { useAuth } from '../../../hooks/useAuth'
 import { statusLabel } from '../../../utils/status'
@@ -89,6 +89,7 @@ const ConcernsPage = () => {
   const [errorMsg, setErrorMsg] = useState(null)
   const [saving, setSaving] = useState(false)
   const [savingStatus, setSavingStatus] = useState(false)
+  const [downloadingId, setDownloadingId] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [category, setCategory] = useState('All')
   const [successMsg, setSuccessMsg] = useState('')
@@ -249,6 +250,30 @@ const ConcernsPage = () => {
     }
   }
 
+  const handleDownloadAttachment = async (attachment) => {
+    if (!selected || !attachment?.id) return
+    try {
+      setDownloadingId(attachment.id)
+      setErrorMsg(null)
+      const blob = await adminService.downloadAttachment(
+        getConcernBackendId(selected),
+        attachment.id
+      )
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to download attachment.')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
   const categories = useMemo(() => {
     const values = [...new Set(concerns.map((item) => item.category).filter(Boolean))]
     return ['All', ...values]
@@ -368,8 +393,23 @@ const ConcernsPage = () => {
               {Array.isArray(selected.attachments) && selected.attachments.length > 0 && (
                 <section className="concern-attachments">
                   <h2>Attachments</h2>
-                  <ul>{selected.attachments.map((attachment, index) => (
-                    <li key={attachment.id ?? index}>{attachment.original_name || attachment.name || `Attachment ${index + 1}`}</li>
+                  <ul className="concern-attachments-list">{selected.attachments.map((attachment, index) => (
+                    <li key={attachment.id ?? index}>
+                      <button
+                        type="button"
+                        className="concern-attachment-btn"
+                        disabled={downloadingId === attachment.id}
+                        onClick={() => handleDownloadAttachment(attachment)}
+                      >
+                        <Download size={14} aria-hidden="true" />
+                        <span>{attachment.original_name || attachment.name || `Attachment ${index + 1}`}</span>
+                        {typeof attachment.size_bytes === 'number' && (
+                          <span className="concern-attachment-size">
+                            ({Math.max(1, Math.round(attachment.size_bytes / 1024))} KB)
+                          </span>
+                        )}
+                      </button>
+                    </li>
                   ))}</ul>
                 </section>
               )}

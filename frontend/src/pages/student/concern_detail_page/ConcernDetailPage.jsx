@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp, Download } from 'lucide-react'
 import concernService from '../../../services/concernService'
 import { statusLabel } from '../../../utils/status'
 import { getConcernPublicId } from '../../../utils/concernIds'
@@ -59,6 +59,7 @@ const ConcernDetailPage = () => {
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState(null)
   const [voting, setVoting] = useState(false)
+  const [downloadingId, setDownloadingId] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -123,7 +124,31 @@ const ConcernDetailPage = () => {
     }
 
     load()
-    return () => {
+    const handleDownloadAttachment = async (attachment) => {
+    if (!attachment?.id) return
+    try {
+      setDownloadingId(attachment.id)
+      setErrorMsg(null)
+      const blob = await concernService.downloadAttachment(
+        concern.id || id,
+        attachment.id
+      )
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to download attachment.')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
+  return () => {
       active = false
     }
   }, [backendId])
@@ -231,7 +256,31 @@ const ConcernDetailPage = () => {
   }
 
   if (loading) {
-    return (
+    const handleDownloadAttachment = async (attachment) => {
+    if (!attachment?.id) return
+    try {
+      setDownloadingId(attachment.id)
+      setErrorMsg(null)
+      const blob = await concernService.downloadAttachment(
+        concern.id || id,
+        attachment.id
+      )
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to download attachment.')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
+  return (
       <div className="concerns-page-wrapper">
         <div className="concerns-page-container">
           <section className="student-detail-skeleton" role="status" aria-label="Loading concern details">
@@ -282,7 +331,31 @@ const ConcernDetailPage = () => {
   }
 
   if (errorMsg && !data) {
-    return (
+    const handleDownloadAttachment = async (attachment) => {
+    if (!attachment?.id) return
+    try {
+      setDownloadingId(attachment.id)
+      setErrorMsg(null)
+      const blob = await concernService.downloadAttachment(
+        concern.id || id,
+        attachment.id
+      )
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to download attachment.')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
+  return (
       <div className="concerns-page-wrapper">
         <main className="concerns-page-container">
           <p role="alert">{errorMsg}</p>
@@ -292,7 +365,31 @@ const ConcernDetailPage = () => {
   }
 
   if (!data?.concern) {
-    return (
+    const handleDownloadAttachment = async (attachment) => {
+    if (!attachment?.id) return
+    try {
+      setDownloadingId(attachment.id)
+      setErrorMsg(null)
+      const blob = await concernService.downloadAttachment(
+        concern.id || id,
+        attachment.id
+      )
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to download attachment.')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
+  return (
       <div className="concerns-page-wrapper">
         <main className="concerns-page-container">
           <p>Concern not found.</p>
@@ -303,6 +400,30 @@ const ConcernDetailPage = () => {
 
   const { concern, attachments = [], responses = [] } = data
   const vote = concern.current_user_vote
+
+  const handleDownloadAttachment = async (attachment) => {
+    if (!attachment?.id) return
+    try {
+      setDownloadingId(attachment.id)
+      setErrorMsg(null)
+      const blob = await concernService.downloadAttachment(
+        concern.id || id,
+        attachment.id
+      )
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = attachment.original_name || attachment.name || `attachment-${attachment.id}`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to download attachment.')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
 
   return (
     <div className="concerns-page-wrapper">
@@ -397,10 +518,23 @@ const ConcernDetailPage = () => {
                 <h2 id="concern-attachments-heading" className="concern-section-heading">
                   Attachments
                 </h2>
-                <ul>
+                <ul className="concern-attachments-list">
                   {attachments.map((item, index) => (
                     <li key={item.id ?? index}>
-                      {item.original_name || item.name || `Attachment ${index + 1}`}
+                      <button
+                        type="button"
+                        className="concern-attachment-btn"
+                        disabled={downloadingId === item.id}
+                        onClick={() => handleDownloadAttachment(item)}
+                      >
+                        <Download size={14} aria-hidden="true" />
+                        <span>{item.original_name || item.name || `Attachment ${index + 1}`}</span>
+                        {typeof item.size_bytes === 'number' && (
+                          <span className="concern-attachment-size">
+                            ({Math.max(1, Math.round(item.size_bytes / 1024))} KB)
+                          </span>
+                        )}
+                      </button>
                     </li>
                   ))}
                 </ul>
