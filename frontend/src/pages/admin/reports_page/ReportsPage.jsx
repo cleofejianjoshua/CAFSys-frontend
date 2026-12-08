@@ -53,9 +53,6 @@ const isRedundantReportColumn = (column) => (
 const isHiddenDetailColumn = (column) => (
   [
     'id',
-    'total votes',
-    'upvotes',
-    'downvotes',
     'vote breakdown',
     'attachments',
     'attachment',
