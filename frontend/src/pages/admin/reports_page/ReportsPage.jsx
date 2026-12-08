@@ -22,8 +22,10 @@ const formatDetailValue = (column, value, report, concernsById = {}) => {
     : null
   const linkedConcernId =
     report?.concern_id ?? report?.concernId ?? report?.concern?.id ?? null
+  const linkedTitleKey = report?.title ? `title:${String(report.title).trim().toLowerCase()}` : null
   const linkedConcern =
     (linkedConcernId != null ? concernsById[String(linkedConcernId)] : null) ||
+    (linkedTitleKey ? concernsById[linkedTitleKey] : null) ||
     (report?.concern && typeof report.concern === 'object' ? report.concern : null)
 
   if (normalized === 'upvotes' && (value == null || Number(value) === 0)) {
@@ -116,12 +118,12 @@ const ReportsPage = () => {
     try {
       setLoading(true)
       setErrorMsg(null)
-      const [reportsData, concernsData] = await Promise.all([
+      const [reportsData, dashboardData] = await Promise.all([
         adminService.listReports(filters),
-        adminService.listConcerns().catch(() => ({ concerns: [] })),
+        adminService.getDashboard().catch(() => ({ recentConcerns: [] })),
       ])
       setData(reportsData)
-      setConcerns(concernsData.concerns || [])
+      setConcerns(dashboardData.recentConcerns || [])
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load reports.')
     } finally {
@@ -229,7 +231,9 @@ const ReportsPage = () => {
   const reports = data.reports || []
   const concernsById = concerns.reduce((acc, concern) => {
     if (concern?.id != null) acc[String(concern.id)] = concern
+    if (concern?.concern_id != null) acc[String(concern.concern_id)] = concern
     if (concern?.public_id != null) acc[String(concern.public_id)] = concern
+    if (concern?.title) acc[`title:${String(concern.title).trim().toLowerCase()}`] = concern
     return acc
   }, {})
   const columns = reports.length ? Object.keys(reports[0]) : []
