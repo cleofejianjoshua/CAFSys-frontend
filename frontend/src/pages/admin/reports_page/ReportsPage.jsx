@@ -119,6 +119,24 @@ const isHiddenDetailColumn = (column) => (
 const isDescriptionColumn = (column) =>
   normalizeColumnName(column).toLowerCase() === 'description'
 
+const formatModalValue = (value) => {
+  if (value == null || value === '') return '—'
+  if (typeof value === 'string') {
+    const date = new Date(value)
+    if (!Number.isNaN(date.getTime()) && /\d{4}-\d{2}-\d{2}/.test(value)) {
+      return date.toLocaleString([], {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      })
+    }
+  }
+  if (typeof value === 'object') return JSON.stringify(value)
+  return String(value)
+}
+
 const getReportIdValues = (value) => {
   const values = Array.isArray(value) ? value : typeof value === 'string'
     ? value.split(/[,\n;]+/)
@@ -328,7 +346,7 @@ const ReportsPage = () => {
     return acc
   }, {})
 
-  const openIdDetail = (kind, id, report) => {
+  const openIdDetail = async (kind, id, report) => {
     const normalizedId = String(id).trim()
 
     if (kind === 'concern') {
@@ -340,11 +358,57 @@ const ReportsPage = () => {
         kind: 'Concern',
         id: normalizedId,
         title: linkedConcern?.title || report?.title || 'Concern Details',
-        description:
-          linkedConcern?.description ||
-          report?.description ||
-          'No description is available for this concern.',
+        loading: true,
+        details: [],
       })
+
+      try {
+        const data = await adminService.getConcern(
+          linkedConcern?.id ?? linkedConcern?.concern_id ?? normalizedId
+        )
+        const detail = data?.concern || data
+        const reportCount =
+          detail?.report_count ??
+          detail?.reports_count ??
+          detail?.reportCount ??
+          detail?.similar_reports_count ??
+          (Array.isArray(detail?.reports) ? detail.reports.length : 0)
+        const voteCount =
+          detail?.vote_totals?.total ??
+          (detail?.upvotes !== undefined || detail?.downvotes !== undefined
+            ? Number(detail?.upvotes ?? 0) + Number(detail?.downvotes ?? 0)
+            : detail?.total_votes)
+
+        setIdDetailModal({
+          kind: 'Concern',
+          id: normalizedId,
+          title: detail?.title || linkedConcern?.title || report?.title || 'Concern Details',
+          loading: false,
+          details: [
+            ['Concern ID', detail?.public_id || detail?.reference_code || detail?.concern_id || detail?.id || normalizedId],
+            ['Status', detail?.status ? statusLabel(detail.status) : '—'],
+            ['Category', detail?.category],
+            ['Time Submitted', formatModalValue(detail?.created_at)],
+            ['Description', detail?.description || report?.description],
+            ['Votes', voteCount],
+            ['Similar Individual Reports', reportCount],
+          ],
+        })
+      } catch (error) {
+        setIdDetailModal({
+          kind: 'Concern',
+          id: normalizedId,
+          title: linkedConcern?.title || report?.title || 'Concern Details',
+          loading: false,
+          details: [
+            ['Concern ID', normalizedId],
+            ['Description', linkedConcern?.description || report?.description],
+            ['Status', linkedConcern?.status ? statusLabel(linkedConcern.status) : '—'],
+            ['Category', linkedConcern?.category],
+          ],
+          error: error.message || 'Unable to load concern details.',
+        })
+      }
       return
     }
 
@@ -359,12 +423,10 @@ const ReportsPage = () => {
       kind: 'Report',
       id: normalizedId,
       title: linkedReport?.title || report?.title || 'Report Details',
-      description:
-        linkedReport?.description ||
-        linkedReport?.['Submission Description'] ||
-        linkedReport?.submission_description ||
-        report?.description ||
-        'No description is available for this report.',
+      loading: false,
+      details: Object.entries(linkedReport || report || {})
+        .filter(([column]) => !isHiddenDetailColumn(column))
+        .map(([column, value]) => [formatColumnTitle(column), formatReportValue(column, value, linkedReport || report, concernsByKey)]),
     })
   }
 
@@ -674,7 +736,19 @@ const ReportsPage = () => {
           </header>
           <div className="reports-id-modal-content">
             <h3>{idDetailModal.title}</h3>
-            <p>{idDetailModal.description}</p>
+            {idDetailModal.loading ? (
+              <p>Loading details...</p>
+            ) : (
+              <dl className="reports-id-modal-details">
+                {idDetailModal.details.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{formatModalValue(value)}</dd>
+                  </div>
+                ))}
+                {idDetailModal.error && <p role="alert">{idDetailModal.error}</p>}
+              </dl>
+            )}
           </div>
         </div>
       </div>
