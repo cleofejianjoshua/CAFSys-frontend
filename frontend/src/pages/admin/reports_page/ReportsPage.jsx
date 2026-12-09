@@ -1,12 +1,14 @@
 import { Fragment, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ChevronDown, ChevronRight, Download, X } from 'lucide-react'
+import cafsysLogoImg from '../../../assets/cafsys-logo.png'
 import adminService from '../../../services/adminService'
 import { statusLabel } from '../../../utils/status'
 import LoadingSkeleton from '../../../components/LoadingSkeleton'
 import AttachmentPreviewModal, {
   isImageAttachment,
   triggerBlobDownload,
-} from '../attachment_preview_modal/AttachmentPreviewModal'
+} from '../../../components/attachment_preview_modal/AttachmentPreviewModal'
 import './ReportsPage.css'
 
 const EMPTY_FORM = { category: '', title: '', description: '' }
@@ -65,6 +67,8 @@ const formatReportValue = (column, value, report, concernsByKey = {}) => {
 
   if (value == null) return ''
 
+  if (Array.isArray(value)) return value.join(', ')
+
   if (normalized === 'created at') {
     const date = new Date(value)
     if (!Number.isNaN(date.getTime())) {
@@ -100,6 +104,7 @@ const isRedundantReportColumn = (column) => (
 const isHiddenDetailColumn = (column) => (
   [
     'id',
+    'submission description',
     'total votes',
     'upvotes',
     'downvotes',
@@ -111,11 +116,43 @@ const isHiddenDetailColumn = (column) => (
   )
 )
 
-const isDescriptionColumn = (column) => (
-  ['description', 'submission description'].includes(
-    normalizeColumnName(column).toLowerCase()
-  )
-)
+const isDescriptionColumn = (column) =>
+  normalizeColumnName(column).toLowerCase() === 'description'
+
+const formatModalValue = (value) => {
+  if (value == null || value === '') return '—'
+  if (typeof value === 'string') {
+    const date = new Date(value)
+    if (!Number.isNaN(date.getTime()) && /\d{4}-\d{2}-\d{2}/.test(value)) {
+      return date.toLocaleString([], {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      })
+    }
+  }
+  if (typeof value === 'object') return JSON.stringify(value)
+  return String(value)
+}
+
+const getReportIdValues = (value) => {
+  const values = Array.isArray(value) ? value : typeof value === 'string'
+    ? value.split(/[,\n;]+/)
+    : [value]
+
+  return values
+    .map((item) => String(item ?? '').trim())
+    .filter(Boolean)
+}
+
+const getIdColumnKind = (column) => {
+  const normalized = normalizeColumnName(column).toLowerCase()
+  if (/matching.*report.*id|report.*id/.test(normalized)) return 'report'
+  if (/matching.*concern.*id|concern.*id/.test(normalized)) return 'concern'
+  return null
+}
 
 const getReportAttachments = (report) => {
   if (Array.isArray(report?.attachments)) return report.attachments
@@ -124,6 +161,7 @@ const getReportAttachments = (report) => {
 }
 
 const ReportsPage = () => {
+  const [searchParams] = useSearchParams()
   const [filters, setFilters] = useState({ search: '', category: '', status: '', sortBy: '', sortOrder: '', page: 1, limit: 10 })
   const [data, setData] = useState({ reports: [] })
   const [selectedReportIds, setSelectedReportIds] = useState([])
@@ -135,6 +173,7 @@ const ReportsPage = () => {
   const [creating, setCreating] = useState(false)
   const [downloadingAttachmentKey, setDownloadingAttachmentKey] = useState(null)
   const [previewAttachment, setPreviewAttachment] = useState(null)
+  const [idDetailModal, setIdDetailModal] = useState(null)
   const [errorMsg, setErrorMsg] = useState(null)
 
   const loadReports = async () => {
@@ -157,6 +196,13 @@ const ReportsPage = () => {
   useEffect(() => { loadReports() }, [filters])
 
   useEffect(() => {
+    const reportId = searchParams.get('reportId')
+    if (reportId && data.reports.some((report) => String(report.id) === reportId)) {
+      setExpandedReportId(reportId)
+    }
+  }, [data.reports, searchParams])
+
+  useEffect(() => {
     const handleConcernsUpdated = () => loadReports()
     window.addEventListener('admin-concerns-updated', handleConcernsUpdated)
     return () => window.removeEventListener('admin-concerns-updated', handleConcernsUpdated)
@@ -171,6 +217,16 @@ const ReportsPage = () => {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [showConcernForm, creating])
+
+  useEffect(() => {
+    if (!idDetailModal) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setIdDetailModal(null)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [idDetailModal])
 
   const update = (name) => (event) => setFilters((current) => ({ ...current, [name]: event.target.value, page: 1 }))
 
@@ -289,12 +345,94 @@ const ReportsPage = () => {
     }
     return acc
   }, {})
+
+  const openIdDetail = async (kind, id, report) => {
+    const normalizedId = String(id).trim()
+
+    if (kind === 'concern') {
+      const linkedConcern =
+        concernsByKey[normalizedId.toLowerCase()] ??
+        getLinkedConcern(report, concernsByKey)
+
+      setIdDetailModal({
+        kind: 'Concern',
+        id: normalizedId,
+        title: linkedConcern?.title || report?.title || 'Concern Details',
+        loading: true,
+        details: [],
+      })
+
+      try {
+        const data = await adminService.getConcern(
+          linkedConcern?.id ?? linkedConcern?.concern_id ?? normalizedId
+        )
+        const detail = data?.concern || data
+        const reportCount =
+          detail?.report_count ??
+          detail?.reports_count ??
+          detail?.reportCount ??
+          detail?.similar_reports_count ??
+          (Array.isArray(detail?.reports) ? detail.reports.length : 0)
+        const voteCount =
+          detail?.vote_totals?.total ??
+          (detail?.upvotes !== undefined || detail?.downvotes !== undefined
+            ? Number(detail?.upvotes ?? 0) + Number(detail?.downvotes ?? 0)
+            : detail?.total_votes)
+
+        setIdDetailModal({
+          kind: 'Concern',
+          id: normalizedId,
+          title: detail?.title || linkedConcern?.title || report?.title || 'Concern Details',
+          loading: false,
+          details: [
+            ['Concern ID', detail?.public_id || detail?.reference_code || detail?.concern_id || detail?.id || normalizedId],
+            ['Status', detail?.status ? statusLabel(detail.status) : '—'],
+            ['Category', detail?.category],
+            ['Time Submitted', formatModalValue(detail?.created_at)],
+            ['Description', detail?.description || report?.description],
+            ['Votes', voteCount],
+            ['Similar Individual Reports', reportCount],
+          ],
+        })
+      } catch (error) {
+        setIdDetailModal({
+          kind: 'Concern',
+          id: normalizedId,
+          title: linkedConcern?.title || report?.title || 'Concern Details',
+          loading: false,
+          details: [
+            ['Concern ID', normalizedId],
+            ['Description', linkedConcern?.description || report?.description],
+            ['Status', linkedConcern?.status ? statusLabel(linkedConcern.status) : '—'],
+            ['Category', linkedConcern?.category],
+          ],
+          error: error.message || 'Unable to load concern details.',
+        })
+      }
+      return
+    }
+
+    const linkedReport = reports.find((item) => [
+      item?.id,
+      item?.report_id,
+      item?.public_id,
+      item?.reference_code,
+    ].some((value) => String(value ?? '').trim().toLowerCase() === normalizedId.toLowerCase()))
+
+    setIdDetailModal({
+      kind: 'Report',
+      id: normalizedId,
+      title: linkedReport?.title || report?.title || 'Report Details',
+      loading: false,
+      details: Object.entries(linkedReport || report || {})
+        .filter(([column]) => !isHiddenDetailColumn(column))
+        .map(([column, value]) => [formatColumnTitle(column), formatReportValue(column, value, linkedReport || report, concernsByKey)]),
+    })
+  }
+
   const columns = reports.length ? Object.keys(reports[0]) : []
   const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
-  const detailColumns = [
-    ...columns.filter((column) => !isHiddenDetailColumn(column) && !isDescriptionColumn(column)),
-    ...columns.filter((column) => !isHiddenDetailColumn(column) && isDescriptionColumn(column)),
-  ]
+  const detailColumns = columns.filter((column) => !isHiddenDetailColumn(column))
   const sortOptions = [...new Set([...visibleColumns, filters.sortBy]
     .filter((column) => column && !isRedundantReportColumn(column)))]
 
@@ -467,7 +605,25 @@ const ReportsPage = () => {
                     </td>
                     {visibleColumns.map((column) => (
                       <td key={column} title={formatReportValue(column, report[column], report, concernsByKey)}>
-                        {formatReportValue(column, report[column], report, concernsByKey)}
+                        {getIdColumnKind(column) ? (
+                          <span className="reports-id-links">
+                            {getReportIdValues(report[column]).map((id) => (
+                              <button
+                                key={id}
+                                type="button"
+                                className="reports-id-link"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  openIdDetail(getIdColumnKind(column), id, report)
+                                }}
+                              >
+                                {id}
+                              </button>
+                            ))}
+                          </span>
+                        ) : (
+                          formatReportValue(column, report[column], report, concernsByKey)
+                        )}
                       </td>
                     ))}
                   </tr>
@@ -555,6 +711,51 @@ const ReportsPage = () => {
       <button type="button" onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} disabled={reports.length < filters.limit}>Next</button>
     </nav>
     <span className="sr-only">{concerns.length} concerns currently loaded after the last promotion.</span>
+    {idDetailModal && (
+      <div
+        className="feedback-modal-overlay reports-id-modal-overlay"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reports-id-modal-title"
+        onClick={() => setIdDetailModal(null)}
+      >
+        <div
+          className="feedback-modal-card reports-id-modal-card"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="feedback-modal-close"
+            onClick={() => setIdDetailModal(null)}
+            aria-label="Close modal"
+          >
+            <X size={20} />
+          </button>
+          <header className="feedback-modal-header">
+            <img src={cafsysLogoImg} alt="CAFSys Logo" className="feedback-modal-logo" />
+            <h2 id="reports-id-modal-title" className="feedback-modal-title">
+              {idDetailModal.kind} {idDetailModal.id}
+            </h2>
+          </header>
+          <div className="reports-id-modal-content">
+            <h3>{idDetailModal.title}</h3>
+            {idDetailModal.loading ? (
+              <p>Loading details...</p>
+            ) : (
+              <dl className="reports-id-modal-details">
+                {idDetailModal.details.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{formatModalValue(value)}</dd>
+                  </div>
+                ))}
+                {idDetailModal.error && <p role="alert">{idDetailModal.error}</p>}
+              </dl>
+            )}
+          </div>
+        </div>
+      </div>
+    )}
     <AttachmentPreviewModal preview={previewAttachment} onClose={closePreview} />
   </section>
 }

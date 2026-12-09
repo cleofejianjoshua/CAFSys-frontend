@@ -20,8 +20,11 @@ export const adminService = {
     return response.data
   },
 
-  async respondToConcern(id, payload) {
-    const response = await api.post(`/admin/concerns/${id}/response`, payload)
+  async respondToConcern(id, payload, files = []) {
+    const formData = new FormData()
+    formData.append('response', payload.response)
+    files.forEach((file) => formData.append('attachments', file))
+    const response = await api.post(`/admin/concerns/${id}/response`, formData)
     return response.data
   },
 
@@ -68,6 +71,14 @@ export const adminService = {
   async downloadAttachment(concernId, attachmentId) {
     const response = await api.get(
       `/admin/concerns/${concernId}/attachments/${attachmentId}`,
+      { responseType: 'blob' }
+    )
+    return response.data
+  },
+
+  async downloadResponseAttachment(concernId, responseId, attachmentId) {
+    const response = await api.get(
+      `/admin/concerns/${concernId}/responses/${responseId}/attachments/${attachmentId}`,
       { responseType: 'blob' }
     )
     return response.data

@@ -1,6 +1,12 @@
 .notifications-page {
-  padding-top: 2rem;
-  padding-bottom: 3rem;
+  width: 100%;
+  flex: 1;
+  min-width: 0;
+  min-height: calc(100vh - 72px);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background: var(--color-bg-page);
+  color: var(--color-text-body);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .notifications-header {
@@ -12,34 +18,50 @@
 }
 
 .notifications-header h1 {
-  font-size: 1.75rem;
+  margin: 0 0 0.45rem;
+  color: var(--color-primary);
+  font-size: clamp(1.75rem, 2.6vw, 2.15rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
 }
 
 .notifications-header p {
-  margin-top: 0.35rem;
-  color: var(--text-muted);
+  margin: 0;
+  color: #4b5b78;
+  font-size: 0.98rem;
+  line-height: 1.55;
 }
 
 .notifications-mark-all {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--primary-color);
+  min-height: 40px;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
 .notifications-mark-all:hover:not(:disabled) {
-  background: var(--primary-light);
+  border-color: #293879;
+  background: #293879;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 .notifications-mark-all:disabled {
-  color: var(--text-muted);
+  border-color: #cbd3e4;
+  background: #e9edf5;
+  color: #7b869e;
+  box-shadow: none;
   cursor: default;
 }
 

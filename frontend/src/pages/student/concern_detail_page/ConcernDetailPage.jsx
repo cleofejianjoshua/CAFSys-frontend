@@ -8,7 +8,7 @@ import LoadingSkeleton from '../../../components/LoadingSkeleton'
 import AttachmentPreviewModal, {
   isImageAttachment,
   triggerBlobDownload,
-} from '../../admin/attachment_preview_modal/AttachmentPreviewModal'
+} from '../../../components/attachment_preview_modal/AttachmentPreviewModal'
 import { sampleConcerns } from '../student_concerns_page/concernsSampleData'
 import '../student_concerns_page/StudentConcernsPage.css'
 import './ConcernDetailPage.css'
@@ -465,6 +465,31 @@ const ConcernDetailPage = () => {
     }
   }
 
+  const handleDownloadResponseAttachment = async (responseItem, attachment) => {
+    if (!responseItem?.id || !attachment?.id) return
+    const downloadKey = `response-${attachment.id}`
+    try {
+      setDownloadingId(downloadKey)
+      setErrorMsg(null)
+      const blob = await concernService.downloadResponseAttachment(
+        concern.id || id,
+        responseItem.id,
+        attachment.id,
+      )
+      const filename = attachment.original_name || `attachment-${attachment.id}`
+      if (isImageAttachment(attachment)) {
+        const url = URL.createObjectURL(blob)
+        setPreviewAttachment({ name: filename, url, revokeOnClose: true })
+      } else {
+        triggerBlobDownload(blob, filename)
+      }
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to download response attachment.')
+    } finally {
+      setDownloadingId(null)
+    }
+  }
+
   return (
     <div className="concerns-page-wrapper">
       <section className="concerns-page-container" aria-labelledby="student-concern-title">
@@ -537,6 +562,23 @@ const ConcernDetailPage = () => {
                         <p className="stepper-card-msg">
                           {item.response_text || item.response || item.description}
                         </p>
+                      )}
+                      {Array.isArray(item.attachments) && item.attachments.length > 0 && (
+                        <ul className="concern-attachments-list" aria-label="Response attachments">
+                          {item.attachments.map((attachment) => (
+                            <li key={attachment.id}>
+                              <button
+                                type="button"
+                                className="concern-attachment-btn"
+                                disabled={downloadingId === `response-${attachment.id}`}
+                                onClick={() => handleDownloadResponseAttachment(item, attachment)}
+                              >
+                                <Download size={14} aria-hidden="true" />
+                                <span>{attachment.original_name}</span>
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
                       )}
                     </div>
                   </article>

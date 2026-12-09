@@ -67,6 +67,7 @@ export const SubmitFeedbackModal = ({ isOpen, onClose, onFeedbackSubmitted }) =>
   const handleClose = () => {
     setFormData({ category: '', title: '', description: '' })
     setAttachedFile(null)
+    if (fileInputRef.current) fileInputRef.current.value = ''
     setFieldErrors({})
     setAlert(null)
     setIsSuccess(false)
