@@ -19,8 +19,10 @@ const formatDate = (value) => {
 
 const TeacherEvaluationPage = () => {
   const [teachers, setTeachers] = useState([])
+  const [criteriaAverages, setCriteriaAverages] = useState([])
   const [totalStudents, setTotalStudents] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
+  const [selectedCriterionId, setSelectedCriterionId] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [loading, setLoading] = useState(true)
@@ -37,6 +39,9 @@ const TeacherEvaluationPage = () => {
       setErrorMsg(null)
       const data = await adminService.listEvaluations({ limit: 100 })
       setTeachers(data.teachers || data.evaluations || data.results || [])
+      const averages = Array.isArray(data.criteria_averages) ? data.criteria_averages : []
+      setCriteriaAverages(averages)
+      setSelectedCriterionId(averages.length ? String(averages[0].criterion_id) : '')
       const uniqueStudents =
         data.total_students ??
         data.unique_students ??
@@ -300,16 +305,42 @@ const TeacherEvaluationPage = () => {
           </div>
         </div>
 
-        <label className="evaluation-search">
-          <Search size={15} aria-hidden="true" />
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search Teacher"
-            aria-label="Search teacher"
-          />
-        </label>
+        <div className="evaluation-toolbar">
+          <label className="evaluation-search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              type="search"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder="Search Teacher"
+              aria-label="Search teacher"
+            />
+          </label>
+          <label className="evaluation-criteria-average" htmlFor="evaluation-criteria-average">
+            Average score by criteria
+            <select
+              id="evaluation-criteria-average"
+              value={selectedCriterionId}
+              onChange={(event) => setSelectedCriterionId(event.target.value)}
+              disabled={!criteriaAverages.length}
+            >
+              {criteriaAverages.length ? (
+                criteriaAverages.map((criterion) => {
+                  const score = criterion.average_score == null
+                    ? 'No ratings yet'
+                    : `${Number(criterion.average_score).toFixed(2)} / 5`
+                  return (
+                    <option key={criterion.criterion_id} value={String(criterion.criterion_id)}>
+                      {criterion.label} — {score}
+                    </option>
+                  )
+                })
+              ) : (
+                <option value="">Criteria averages unavailable</option>
+              )}
+            </select>
+          </label>
+        </div>
 
         <div className="evaluation-table-card">
           <div className="evaluation-table-scroll">
