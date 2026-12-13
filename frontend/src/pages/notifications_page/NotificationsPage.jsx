@@ -28,6 +28,7 @@ const statusIcons = {
   Evaluation: ClipboardCheck,
   Report: FileText,
   new_report: FileText,
+  concern_created: Bell,
 }
 
 export const NotificationsPage = ({ role }) => {
@@ -44,13 +45,16 @@ export const NotificationsPage = ({ role }) => {
     if (role === 'admin' && notification.type === 'new_report') {
       navigate(`/admin/reports?reportId=${encodeURIComponent(notification.concern_id)}`)
     }
+    if (role === 'student' && notification.type === 'concern_created') {
+      navigate(`/student/concerns/${encodeURIComponent(notification.concern_id)}`)
+    }
   }
 
   const filteredNotifications = useMemo(
     () =>
       notifications.filter((notification) => {
         if (activeTab === 'Unread') return !notification.is_read
-        if (activeTab === 'Updates') return ['status_update', 'admin_response', 'new_report'].includes(notification.type)
+        if (activeTab === 'Updates') return ['status_update', 'admin_response', 'new_report', 'concern_created'].includes(notification.type)
         return true
       }),
     [activeTab, notifications]
@@ -114,11 +118,13 @@ export const NotificationsPage = ({ role }) => {
             const StatusIcon = statusIcons[notification.type] || Info
             const typeLabel = notification.type === 'new_report'
               ? 'New report'
-              : notification.type === 'status_update'
-                ? 'Status update'
-                : notification.type === 'admin_response'
-                  ? 'Admin response'
-                  : notification.type
+              : notification.type === 'concern_created'
+                ? 'New concern'
+                : notification.type === 'status_update'
+                  ? 'Status update'
+                  : notification.type === 'admin_response'
+                    ? 'Admin response'
+                    : notification.type
             return (
               <button
                 key={notification.id}
