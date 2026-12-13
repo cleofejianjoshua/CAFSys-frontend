@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ChevronDown, ChevronUp, Download, Search, ShieldCheck } from 'lucide-react'
 import adminService from '../../../services/adminService'
@@ -88,8 +88,6 @@ const ConcernsPage = () => {
   const [selected, setSelected] = useState(null)
   const [detailLoading, setDetailLoading] = useState(true)
   const [responseText, setResponseText] = useState('')
-  const [responseFiles, setResponseFiles] = useState([])
-  const responseFilesRef = useRef(null)
   const [status, setStatus] = useState('')
   const [loading, setLoading] = useState(true)
   const [errorMsg, setErrorMsg] = useState(null)
@@ -187,8 +185,6 @@ const ConcernsPage = () => {
       setSelected(detail)
       setStatus(detail.status || '')
       setResponseText('')
-      setResponseFiles([])
-      if (responseFilesRef.current) responseFilesRef.current.value = ''
       if (!concernId) navigate(`/admin/concerns/${getConcernBackendId(detail) ?? id}`, { replace: false })
     } catch (error) {
       setErrorMsg(error.message || 'Unable to load concern details.')
@@ -205,7 +201,7 @@ const ConcernsPage = () => {
       setErrorMsg(null)
       const payload = { response: responseText.trim() }
       const backendId = getConcernBackendId(selected)
-      const result = await adminService.respondToConcern(backendId, payload, responseFiles)
+      const result = await adminService.respondToConcern(backendId, payload)
       const newResponse = result?.response || {
         title: 'Official Department Response Update',
         response_text: payload.response,
@@ -216,8 +212,6 @@ const ConcernsPage = () => {
         responses: [newResponse, ...(Array.isArray(current.responses) ? current.responses : [])],
       }))
       setResponseText('')
-      setResponseFiles([])
-      if (responseFilesRef.current) responseFilesRef.current.value = ''
       setSuccessMsg('Response sent successfully.')
       let refreshError = null
       try {
@@ -434,20 +428,6 @@ const ConcernsPage = () => {
                     placeholder="Write your response here..."
                     required
                   />
-                  <label className="official-response-attachments" htmlFor="admin-response-attachments">
-                    Attach files (up to 5, 5 MB each)
-                    <input
-                      ref={responseFilesRef}
-                      id="admin-response-attachments"
-                      type="file"
-                      accept=".jpg,.jpeg,.png,.gif,.webp,.pdf"
-                      multiple
-                      onChange={(event) => setResponseFiles(Array.from(event.target.files || []))}
-                    />
-                    {responseFiles.length > 0 && (
-                      <span>{responseFiles.map((file) => file.name).join(', ')}</span>
-                    )}
-                  </label>
                   <button type="submit" disabled={saving || !responseText.trim()}>
                     {saving ? 'Sending...' : 'Send Response'}
                   </button>

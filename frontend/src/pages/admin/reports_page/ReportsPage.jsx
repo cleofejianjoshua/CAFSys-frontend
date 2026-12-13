@@ -366,8 +366,6 @@ const ReportsPage = () => {
         title: linkedConcern?.title || report?.title || 'Concern Details',
         loading: true,
         details: [],
-        attachments: [],
-        attachmentRecord: null,
       })
 
       try {
@@ -392,11 +390,6 @@ const ReportsPage = () => {
           id: normalizedId,
           title: detail?.title || linkedConcern?.title || report?.title || 'Concern Details',
           loading: false,
-          attachments: getReportAttachments(detail),
-          attachmentRecord: {
-            ...report,
-            concern_id: detail?.public_id || detail?.id || linkedConcern?.public_id || normalizedId,
-          },
           details: [
             ['Concern ID', detail?.public_id || detail?.reference_code || detail?.concern_id || detail?.id || normalizedId],
             ['Status', detail?.status ? statusLabel(detail.status) : '—'],
@@ -413,11 +406,6 @@ const ReportsPage = () => {
           id: normalizedId,
           title: linkedConcern?.title || report?.title || 'Concern Details',
           loading: false,
-          attachments: getReportAttachments(linkedConcern),
-          attachmentRecord: {
-            ...report,
-            concern_id: linkedConcern?.public_id || linkedConcern?.id || normalizedId,
-          },
           details: [
             ['Concern ID', normalizedId],
             ['Description', linkedConcern?.description || report?.description],
@@ -806,46 +794,48 @@ const ReportsPage = () => {
                     <dd>{formatModalValue(value)}</dd>
                   </div>
                 ))}
-                <div className="reports-id-modal-attachments">
-                  <dt>Attachments</dt>
-                  <dd>
-                    {idDetailModal.attachments?.length ? (
-                      <ul className="reports-attachments-list">
-                        {idDetailModal.attachments.map((attachment, index) => {
-                          const key = `modal-${idDetailModal.kind}-${idDetailModal.id}-${attachment.id ?? index}`
-                          const filename = attachment.original_name || attachment.name || attachment.file_name || `Attachment ${index + 1}`
-                          const canDownload = Boolean(
-                            attachment.url || attachment.file_url || attachment.download_url || attachment.id
-                          )
-                          return (
-                            <li key={key}>
-                              {canDownload ? (
-                                <button
-                                  type="button"
-                                  className="reports-attachment-btn"
-                                  disabled={downloadingAttachmentKey === key}
-                                  onClick={() => handleDownloadAttachment(idDetailModal.attachmentRecord, attachment, key)}
-                                >
-                                  <Download size={13} aria-hidden="true" />
-                                  <span className="reports-attachment-name">{filename}</span>
-                                  {typeof attachment.size_bytes === 'number' && (
-                                    <span className="reports-attachment-size">
-                                      ({Math.max(1, Math.round(attachment.size_bytes / 1024))} KB)
-                                    </span>
-                                  )}
-                                </button>
-                              ) : (
-                                <span>{filename}</span>
-                              )}
-                            </li>
-                          )
-                        })}
-                      </ul>
-                    ) : (
-                      <span>No attachments</span>
-                    )}
-                  </dd>
-                </div>
+                {idDetailModal.kind === 'Report' && (
+                  <div className="reports-id-modal-attachments">
+                    <dt>Attachments</dt>
+                    <dd>
+                      {idDetailModal.attachments?.length ? (
+                        <ul className="reports-attachments-list">
+                          {idDetailModal.attachments.map((attachment, index) => {
+                            const key = `modal-${idDetailModal.kind}-${idDetailModal.id}-${attachment.id ?? index}`
+                            const filename = attachment.original_name || attachment.name || attachment.file_name || `Attachment ${index + 1}`
+                            const canDownload = Boolean(
+                              attachment.url || attachment.file_url || attachment.download_url || attachment.id
+                            )
+                            return (
+                              <li key={key}>
+                                {canDownload ? (
+                                  <button
+                                    type="button"
+                                    className="reports-attachment-btn"
+                                    disabled={downloadingAttachmentKey === key}
+                                    onClick={() => handleDownloadAttachment(idDetailModal.attachmentRecord, attachment, key)}
+                                  >
+                                    <Download size={13} aria-hidden="true" />
+                                    <span className="reports-attachment-name">{filename}</span>
+                                    {typeof attachment.size_bytes === 'number' && (
+                                      <span className="reports-attachment-size">
+                                        ({Math.max(1, Math.round(attachment.size_bytes / 1024))} KB)
+                                      </span>
+                                    )}
+                                  </button>
+                                ) : (
+                                  <span>{filename}</span>
+                                )}
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      ) : (
+                        <span>No attachments</span>
+                      )}
+                    </dd>
+                  </div>
+                )}
                 {idDetailModal.error && <p role="alert">{idDetailModal.error}</p>}
               </dl>
             )}
