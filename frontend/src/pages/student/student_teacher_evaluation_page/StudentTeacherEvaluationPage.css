@@ -41,6 +41,12 @@
   border: 1px solid #bbf7d0;
 }
 
+.teacher-evaluated-date {
+  margin: -0.75rem 0 1rem;
+  color: #475569;
+  font-size: 0.82rem;
+}
+
 /* ================= Evaluation Form Card ================= */
 .eval-form-card {
   max-width: 680px;

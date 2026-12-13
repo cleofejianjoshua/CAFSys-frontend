@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
-  RotateCcw,
 } from 'lucide-react'
 import evaluationService from '../../../services/evaluationService'
 import '../student_concerns_page/StudentConcernsPage.css'
@@ -22,12 +21,10 @@ export const StudentTeacherEvaluationPage = () => {
 
   // Evaluation form state
   const [activeTeacher, setActiveTeacher] = useState(null)
-  const [step, setStep] = useState(1) // 1 | 2 | 'success'
+  const [step, setStep] = useState('form') // 'form' | 'success'
   const [ratings, setRatings] = useState({})
   const [comments, setComments] = useState('')
   const [errorMsg, setErrorMsg] = useState(null)
-  const evaluationCriteriaStep1 = criteria.slice(0, Math.ceil(criteria.length / 2))
-  const evaluationCriteriaStep2 = criteria.slice(Math.ceil(criteria.length / 2))
 
   useEffect(() => {
     const loadEvaluationData = async () => {
@@ -41,7 +38,8 @@ export const StudentTeacherEvaluationPage = () => {
           id: String(teacher.id),
           name: teacher.name,
           department: teacher.department,
-          currentEvaluations: 0,
+          currentEvaluations: Number(teacher.current_evaluations || 0),
+          dateEvaluated: teacher.date_evaluated,
           status: teacher.already_evaluated ? 'Completed' : 'Pending',
         })))
         setTeacherDepartments(['All', ...(teacherResponse.departments || [])])
@@ -75,7 +73,7 @@ export const StudentTeacherEvaluationPage = () => {
   // Start evaluating a teacher
   const handleStartEvaluation = (teacher) => {
     setActiveTeacher(teacher)
-    setStep(1)
+    setStep('form')
     setRatings({})
     setComments('')
     setErrorMsg(null)
@@ -87,27 +85,16 @@ export const StudentTeacherEvaluationPage = () => {
     if (errorMsg) setErrorMsg(null)
   }
 
-  // Step 1 -> Step 2 validation
-  const handleNextStep = () => {
-    const unrated = evaluationCriteriaStep1.find((c) => !ratings[c.id])
-    if (unrated) {
-      setErrorMsg('Please select a rating for all criteria before proceeding.')
-      return
-    }
-    setErrorMsg(null)
-    setStep(2)
-  }
-
-  // Step 2 Submission
+  // Submit the complete evaluation from the single-page form.
   const handleSubmitEvaluation = async (e) => {
     e.preventDefault()
-    const unrated = evaluationCriteriaStep2.find((c) => !ratings[c.id])
+    const unrated = criteria.find((c) => !ratings[c.id])
     if (unrated) {
-      setErrorMsg('Please select a rating for all criteria before submitting.')
+      setErrorMsg(`Please select a rating for “${unrated.label}” before submitting.`)
       return
     }
     try {
-      await evaluationService.submit({
+      const result = await evaluationService.submit({
         teacherId: activeTeacher.id,
         ratings: criteria.map((criterion) => ({
           criterionId: Number(criterion.id),
@@ -118,7 +105,12 @@ export const StudentTeacherEvaluationPage = () => {
       setTeachers((prev) =>
         prev.map((teacher) =>
           teacher.id === activeTeacher.id
-            ? { ...teacher, status: 'Completed' }
+            ? {
+                ...teacher,
+                status: 'Completed',
+                dateEvaluated: result.submittedAt,
+                currentEvaluations: teacher.currentEvaluations + 1,
+              }
             : teacher
         )
       )
@@ -128,22 +120,10 @@ export const StudentTeacherEvaluationPage = () => {
     }
   }
 
-  // Clear current step ratings
+  // Clear all ratings and comments.
   const handleClearRatings = () => {
-    if (step === 1) {
-      setRatings((prev) => {
-        const next = { ...prev }
-        evaluationCriteriaStep1.forEach((c) => delete next[c.id])
-        return next
-      })
-    } else if (step === 2) {
-      setRatings((prev) => {
-        const next = { ...prev }
-        evaluationCriteriaStep2.forEach((c) => delete next[c.id])
-        return next
-      })
-      setComments('')
-    }
+    setRatings({})
+    setComments('')
     setErrorMsg(null)
   }
 
@@ -248,6 +228,11 @@ export const StudentTeacherEvaluationPage = () => {
                     >
                       Current Evaluations: {teacher.currentEvaluations} students
                     </p>
+                    {teacher.dateEvaluated && (
+                      <p className="teacher-evaluated-date">
+                        Date Evaluated: {new Date(teacher.dateEvaluated).toLocaleDateString()}
+                      </p>
+                    )}
 
                     {/* Evaluation Status Row */}
                     <div className="teacher-eval-status-row">
@@ -260,20 +245,16 @@ export const StudentTeacherEvaluationPage = () => {
                     </div>
 
                     {/* Action Button */}
-                    <button
-                      type="button"
-                      className={`btn ${
-                        teacher.status === 'Completed'
-                          ? 'btn-outline'
-                          : 'btn-primary'
-                      }`}
-                      style={{ width: '100%', marginTop: '0.2rem' }}
-                      onClick={() => handleStartEvaluation(teacher)}
-                    >
-                      {teacher.status === 'Completed'
-                        ? 'Evaluated (Edit)'
-                        : 'Evaluate Anonymously'}
-                    </button>
+                    {teacher.status !== 'Completed' && (
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        style={{ width: '100%', marginTop: '0.2rem' }}
+                        onClick={() => handleStartEvaluation(teacher)}
+                      >
+                        Evaluate Anonymously
+                      </button>
+                    )}
                   </article>
                 ))
               )}
@@ -360,7 +341,7 @@ export const StudentTeacherEvaluationPage = () => {
                         color: '#2b3e83',
                       }}
                     >
-                      Evaluation Criteria {step === 1 ? '(Part 1 of 2)' : '(Part 2 of 2)'}
+                      Evaluation Criteria
                     </div>
                     <div style={{ fontSize: '0.84rem', color: '#64748b' }}>
                       Select a rating from 1 (Poor) to 5 (Excellent) for each criterion.
@@ -388,130 +369,76 @@ export const StudentTeacherEvaluationPage = () => {
                     </div>
                   )}
 
-                  {/* Step 1 Criteria */}
-                  {step === 1 && (
-                    <div className="eval-criteria-list">
-                      {evaluationCriteriaStep1.map((criterion) => (
-                        <div key={criterion.id} className="eval-criterion-group">
-                          <label className="eval-criterion-label">
-                            {criterion.label}
-                          </label>
-                          <div className="eval-rating-row">
-                            {[1, 2, 3, 4, 5].map((score) => (
-                              <button
-                                key={score}
-                                type="button"
-                                className={`eval-rating-btn ${
-                                  ratings[criterion.id] === score ? 'selected' : ''
-                                }`}
-                                onClick={() =>
-                                  handleRatingChange(criterion.id, score)
-                                }
-                                aria-label={`${criterion.label}: Rating ${score}`}
-                              >
-                                <span className="eval-radio-ring" />
-                                <span className="eval-rating-num">{score}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Step 2 Criteria */}
-                  {step === 2 && (
-                    <>
-                      <div className="eval-criteria-list">
-                        {evaluationCriteriaStep2.map((criterion) => (
-                          <div
-                            key={criterion.id}
-                            className="eval-criterion-group"
-                          >
-                            <label className="eval-criterion-label">
-                              {criterion.label}
-                            </label>
-                            <div className="eval-rating-row">
-                              {[1, 2, 3, 4, 5].map((score) => (
-                                <button
-                                  key={score}
-                                  type="button"
-                                  className={`eval-rating-btn ${
-                                    ratings[criterion.id] === score
-                                      ? 'selected'
-                                      : ''
-                                  }`}
-                                  onClick={() =>
-                                    handleRatingChange(criterion.id, score)
-                                  }
-                                  aria-label={`${criterion.label}: Rating ${score}`}
-                                >
-                                  <span className="eval-radio-ring" />
-                                  <span className="eval-rating-num">{score}</span>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Optional Comment Field */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: '0.4rem',
-                          marginTop: '1.25rem',
-                        }}
-                      >
-                        <label
-                          htmlFor="eval-comments"
-                          style={{
-                            fontSize: '0.95rem',
-                            fontWeight: 600,
-                            color: '#2b3e83',
-                          }}
-                        >
-                          Comments / Suggestions{' '}
-                          <span style={{ fontWeight: 400, color: '#64748b' }}>
-                            (Optional)
-                          </span>
+                  <div className="eval-criteria-list">
+                    {criteria.map((criterion) => (
+                      <div key={criterion.id} className="eval-criterion-group">
+                        <label className="eval-criterion-label">
+                          {criterion.label}
                         </label>
-                        <textarea
-                          id="eval-comments"
-                          rows={3}
-                          placeholder="Share any constructive feedback or commendations..."
-                          value={comments}
-                          onChange={(e) => setComments(e.target.value)}
-                          style={{
-                            width: '100%',
-                            padding: '0.65rem 0.9rem',
-                            border: '1.5px solid #8fa2d4',
-                            borderRadius: '8px',
-                            fontSize: '0.9rem',
-                            fontFamily: 'inherit',
-                            resize: 'vertical',
-                          }}
-                        />
+                        <div className="eval-rating-row">
+                          {[1, 2, 3, 4, 5].map((score) => (
+                            <button
+                              key={score}
+                              type="button"
+                              className={`eval-rating-btn ${
+                                ratings[criterion.id] === score ? 'selected' : ''
+                              }`}
+                              onClick={() =>
+                                handleRatingChange(criterion.id, score)
+                              }
+                              aria-label={`${criterion.label}: Rating ${score}`}
+                            >
+                              <span className="eval-radio-ring" />
+                              <span className="eval-rating-num">{score}</span>
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </>
-                  )}
+                    ))}
+                  </div>
+
+                  {/* Optional Comment Field */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.4rem',
+                      marginTop: '1.25rem',
+                    }}
+                  >
+                    <label
+                      htmlFor="eval-comments"
+                      style={{
+                        fontSize: '0.95rem',
+                        fontWeight: 600,
+                        color: '#2b3e83',
+                      }}
+                    >
+                      Comments / Suggestions{' '}
+                      <span style={{ fontWeight: 400, color: '#64748b' }}>
+                        (Optional)
+                      </span>
+                    </label>
+                    <textarea
+                      id="eval-comments"
+                      rows={3}
+                      placeholder="Share any constructive feedback or commendations..."
+                      value={comments}
+                      onChange={(e) => setComments(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 0.9rem',
+                        border: '1.5px solid #8fa2d4',
+                        borderRadius: '8px',
+                        fontSize: '0.9rem',
+                        fontFamily: 'inherit',
+                        resize: 'vertical',
+                      }}
+                    />
+                  </div>
 
                   {/* Actions Footer */}
                   <div className="eval-form-actions">
-                    {step === 2 && (
-                      <button
-                        type="button"
-                        className="btn btn-outline"
-                        onClick={() => {
-                          setStep(1)
-                          setErrorMsg(null)
-                        }}
-                      >
-                        Back
-                      </button>
-                    )}
-
                     <button
                       type="button"
                       className="btn btn-outline"
@@ -520,19 +447,9 @@ export const StudentTeacherEvaluationPage = () => {
                       Clear
                     </button>
 
-                    {step === 1 ? (
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={handleNextStep}
-                      >
-                        Next
-                      </button>
-                    ) : (
-                      <button type="submit" className="btn btn-primary">
-                        Submit Evaluation
-                      </button>
-                    )}
+                    <button type="submit" className="btn btn-primary">
+                      Submit Evaluation
+                    </button>
                   </div>
                 </form>
               )}
