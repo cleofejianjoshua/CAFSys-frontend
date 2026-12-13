@@ -513,6 +513,40 @@
   font-weight: 700;
 }
 
+.reports-id-modal-details > div.reports-id-modal-attachments {
+  grid-column: auto;
+  padding: 0.75rem;
+  border-color: #cbd5e1;
+  background: #fff;
+}
+
+.reports-id-modal-attachments dt {
+  color: #4a5874;
+}
+
+.reports-id-modal-attachments .reports-attachments-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+}
+
+.reports-id-modal-attachments li {
+  min-width: 0;
+}
+
+.reports-id-modal-attachments .reports-attachment-btn {
+  width: 100%;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.reports-id-modal-attachments .reports-attachment-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .reports-id-modal-content p {
   margin: 0;
   color: #34415b;
