@@ -353,7 +353,7 @@ const ReportsPage = () => {
   }, {})
 
   const openIdDetail = async (kind, id, report) => {
-    const normalizedId = String(id).trim()
+    const normalizedId = String(id).trim().replace(/\s+\(\d+(?:\.\d+)?%\)$/, '')
 
     if (kind === 'concern') {
       const linkedConcern =
@@ -436,19 +436,38 @@ const ReportsPage = () => {
       item?.public_id,
       item?.reference_code,
     ].some((value) => String(value ?? '').trim().toLowerCase() === normalizedId.toLowerCase()))
+      || ([report?.id, report?.public_id, report?.report_id, report?.reference_code]
+        .some((value) => String(value ?? '').trim().toLowerCase() === normalizedId.toLowerCase())
+        ? report
+        : null)
 
-    const reportRecord = linkedReport || report || {}
-    setIdDetailModal({
-      kind: 'Report',
-      id: normalizedId,
-      title: reportRecord.title || 'Report Details',
-      loading: false,
-      attachments: getReportAttachments(reportRecord),
-      attachmentRecord: reportRecord,
-      details: Object.entries(reportRecord)
-        .filter(([column]) => !isHiddenDetailColumn(column))
-        .map(([column, value]) => [formatColumnTitle(column), formatReportValue(column, value, reportRecord, concernsByKey)]),
-    })
+    const setReportDetails = (reportRecord, error) => {
+      setIdDetailModal({
+        kind: 'Report',
+        id: normalizedId,
+        title: reportRecord?.title || 'Report Details',
+        loading: false,
+        attachments: getReportAttachments(reportRecord),
+        attachmentRecord: reportRecord,
+        details: Object.entries(reportRecord || {})
+          .filter(([column]) => !isHiddenDetailColumn(column))
+          .map(([column, value]) => [formatColumnTitle(column), formatReportValue(column, value, reportRecord, concernsByKey)]),
+        error,
+      })
+    }
+
+    if (linkedReport) {
+      setReportDetails(linkedReport)
+      return
+    }
+
+    setIdDetailModal({ kind: 'Report', id: normalizedId, title: 'Report Details', loading: true, details: [], attachments: [] })
+    try {
+      const data = await adminService.getReport(normalizedId)
+      setReportDetails(data?.report || data)
+    } catch (error) {
+      setReportDetails(null, error.message || 'Unable to load report details.')
+    }
   }
 
   const columns = reports.length ? Object.keys(reports[0]) : []
