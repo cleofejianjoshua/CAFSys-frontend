@@ -18,9 +18,15 @@ const normalizeColumnName = (column) => column
   .replace(/[_-]+/g, ' ')
   .trim()
 
-const formatColumnTitle = (column) => normalizeColumnName(column)
-  .replace(/\b\w/g, (letter) => letter.toUpperCase())
-  .replace(/\bId\b/g, 'ID')
+const formatColumnTitle = (column) => {
+  if (normalizeColumnName(column).toLowerCase() === 'matching concern ids') {
+    return 'Concern Included In'
+  }
+
+  return normalizeColumnName(column)
+    .replace(/\b\w/g, (letter) => letter.toUpperCase())
+    .replace(/\bId\b/g, 'ID')
+}
 
 const getLinkedConcern = (report, concernsByKey = {}) => {
   const candidates = [
