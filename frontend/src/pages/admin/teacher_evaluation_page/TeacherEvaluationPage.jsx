@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Plus, Search, X } from 'lucide-react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
+import { ChevronDown, ChevronRight, Plus, Search, X } from 'lucide-react'
 import adminService from '../../../services/adminService'
 import './TeacherEvaluationPage.css'
 
@@ -19,10 +19,9 @@ const formatDate = (value) => {
 
 const TeacherEvaluationPage = () => {
   const [teachers, setTeachers] = useState([])
-  const [criteriaAverages, setCriteriaAverages] = useState([])
   const [totalStudents, setTotalStudents] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedCriterionId, setSelectedCriterionId] = useState('')
+  const [expandedTeacherId, setExpandedTeacherId] = useState(null)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
   const [loading, setLoading] = useState(true)
@@ -39,9 +38,6 @@ const TeacherEvaluationPage = () => {
       setErrorMsg(null)
       const data = await adminService.listEvaluations({ limit: 100 })
       setTeachers(data.teachers || data.evaluations || data.results || [])
-      const averages = Array.isArray(data.criteria_averages) ? data.criteria_averages : []
-      setCriteriaAverages(averages)
-      setSelectedCriterionId(averages.length ? String(averages[0].criterion_id) : '')
       const uniqueStudents =
         data.total_students ??
         data.unique_students ??
@@ -305,42 +301,16 @@ const TeacherEvaluationPage = () => {
           </div>
         </div>
 
-        <div className="evaluation-toolbar">
-          <label className="evaluation-search">
-            <Search size={15} aria-hidden="true" />
-            <input
-              type="search"
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Search Teacher"
-              aria-label="Search teacher"
-            />
-          </label>
-          <label className="evaluation-criteria-average" htmlFor="evaluation-criteria-average">
-            Average score by criteria
-            <select
-              id="evaluation-criteria-average"
-              value={selectedCriterionId}
-              onChange={(event) => setSelectedCriterionId(event.target.value)}
-              disabled={!criteriaAverages.length}
-            >
-              {criteriaAverages.length ? (
-                criteriaAverages.map((criterion) => {
-                  const score = criterion.average_score == null
-                    ? 'No ratings yet'
-                    : `${Number(criterion.average_score).toFixed(2)} / 5`
-                  return (
-                    <option key={criterion.criterion_id} value={String(criterion.criterion_id)}>
-                      {criterion.label} — {score}
-                    </option>
-                  )
-                })
-              ) : (
-                <option value="">Criteria averages unavailable</option>
-              )}
-            </select>
-          </label>
-        </div>
+        <label className="evaluation-search">
+          <Search size={15} aria-hidden="true" />
+          <input
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search Teacher"
+            aria-label="Search teacher"
+          />
+        </label>
 
         <div className="evaluation-table-card">
           <div className="evaluation-table-scroll">
@@ -363,39 +333,89 @@ const TeacherEvaluationPage = () => {
                 ) : visibleTeachers.length ? (
                   visibleTeachers.map((teacher, index) => {
                     const id = teacher.teacher_id || teacher.id || `${safePage}-${index}`
+                    const isExpanded = expandedTeacherId != null && String(expandedTeacherId) === String(id)
                     const responses = getTeacherResponseCount(teacher)
                     const average =
                       teacher.avg_rating ??
                       teacher.average_rating ??
                       teacher.averageRating
 
+                    const criteriaAverages = Array.isArray(teacher.criteria_averages)
+                      ? teacher.criteria_averages
+                      : []
+
                     return (
-                      <tr key={id}>
-                        <td>{teacher.teacher_id || teacher.public_id || teacher.employee_id || teacher.id || '—'}</td>
-                        <td className="evaluation-teacher-name">
-                          {teacher.teacher_name || teacher.name || '—'}
-                        </td>
-                        <td>{responses}</td>
-                        <td>
-                          {formatDate(
-                            teacher.first_submitted_at ||
-                              teacher.date_submitted ||
-                              teacher.firstSubmittedAt
-                          )}
-                        </td>
-                        <td>
-                          {formatDate(
-                            teacher.latest_submission ||
-                              teacher.latest_submitted_at ||
-                              teacher.latestSubmission ||
-                              teacher.updated_at ||
-                              teacher.date_submitted
-                          )}
-                        </td>
-                        <td className="evaluation-rating">
-                          {average == null ? '—' : `★ ${Number(average).toFixed(1)}`}
-                        </td>
-                      </tr>
+                      <Fragment key={id}>
+                        <tr>
+                          <td>{teacher.teacher_id || teacher.public_id || teacher.employee_id || teacher.id || '—'}</td>
+                          <td>
+                            <button
+                              type="button"
+                              className="evaluation-teacher-name"
+                              aria-expanded={isExpanded}
+                              onClick={() => setExpandedTeacherId(isExpanded ? null : String(id))}
+                            >
+                              {isExpanded
+                                ? <ChevronDown size={14} aria-hidden="true" />
+                                : <ChevronRight size={14} aria-hidden="true" />}
+                              {teacher.teacher_name || teacher.name || '—'}
+                            </button>
+                          </td>
+                          <td>{responses}</td>
+                          <td>
+                            {formatDate(
+                              teacher.first_submitted_at ||
+                                teacher.date_submitted ||
+                                teacher.firstSubmittedAt
+                            )}
+                          </td>
+                          <td>
+                            {formatDate(
+                              teacher.latest_submission ||
+                                teacher.latest_submitted_at ||
+                                teacher.latestSubmission ||
+                                teacher.updated_at ||
+                                teacher.date_submitted
+                            )}
+                          </td>
+                          <td className="evaluation-rating">
+                            {average == null ? '—' : `★ ${Number(average).toFixed(1)}`}
+                          </td>
+                        </tr>
+                        {isExpanded && (
+                          <tr className="evaluation-criteria-detail-row">
+                            <td colSpan="6" className="evaluation-criteria-detail-cell">
+                              <div className="evaluation-criteria-details">
+                                <h2>Average score per evaluation criterion</h2>
+                                {criteriaAverages.length ? (
+                                  <table className="evaluation-criteria-table">
+                                    <thead>
+                                      <tr>
+                                        <th scope="col">Criterion</th>
+                                        <th scope="col">Average score</th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {criteriaAverages.map((criterion, criterionIndex) => (
+                                        <tr key={criterion.criterion_id || `${id}-${criterionIndex}`}>
+                                          <td>{criterion.label}</td>
+                                          <td>
+                                            {criterion.average_score == null
+                                              ? 'No ratings yet'
+                                              : `${Number(criterion.average_score).toFixed(2)} / 5`}
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                ) : (
+                                  <p>Criterion averages are not available for this teacher.</p>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
                     )
                   })
                 ) : (
