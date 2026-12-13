@@ -433,6 +433,14 @@ const ReportsPage = () => {
   const columns = reports.length ? Object.keys(reports[0]) : []
   const visibleColumns = columns.filter((column) => !isRedundantReportColumn(column))
   const detailColumns = columns.filter((column) => !isHiddenDetailColumn(column))
+  const publicIdColumn = detailColumns.find((column) => normalizeColumnName(column).toLowerCase() === 'public id')
+  const categoryColumn = detailColumns.find((column) => normalizeColumnName(column).toLowerCase() === 'category')
+  const titleColumn = detailColumns.find((column) => normalizeColumnName(column).toLowerCase() === 'title')
+  const createdAtColumn = detailColumns.find((column) => normalizeColumnName(column).toLowerCase() === 'created at')
+  const descriptionColumn = detailColumns.find(isDescriptionColumn)
+  const topRowDetailColumns = [publicIdColumn, categoryColumn, titleColumn, createdAtColumn].filter(Boolean)
+  const remainingDetailColumns = detailColumns.filter((column) =>
+    ![publicIdColumn, categoryColumn, titleColumn, createdAtColumn, descriptionColumn].includes(column))
   const sortOptions = [...new Set([...visibleColumns, filters.sortBy]
     .filter((column) => column && !isRedundantReportColumn(column)))]
 
@@ -631,16 +639,19 @@ const ReportsPage = () => {
                     <tr className="reports-expanded-row">
                       <td colSpan={visibleColumns.length + 1}>
                         <dl className="reports-expanded-details">
-                          {detailColumns.map((column) => (
-                            <div
-                              key={column}
-                              className={isDescriptionColumn(column) ? 'reports-detail-wide' : undefined}
-                            >
+                          {topRowDetailColumns.map((column) => (
+                            <div key={column}>
                               <dt>{formatColumnTitle(column)}</dt>
                               <dd>{formatReportValue(column, report[column], report, concernsByKey) || '—'}</dd>
                             </div>
                           ))}
-                          <div className="reports-detail-wide">
+                          {descriptionColumn && (
+                            <div key={descriptionColumn} className="reports-detail-description">
+                              <dt>{formatColumnTitle(descriptionColumn)}</dt>
+                              <dd>{formatReportValue(descriptionColumn, report[descriptionColumn], report, concernsByKey) || '—'}</dd>
+                            </div>
+                          )}
+                          <div className="reports-detail-attachments">
                             <dt>Attachments</dt>
                             <dd>
                               {getReportAttachments(report).length > 0 ? (
@@ -687,6 +698,12 @@ const ReportsPage = () => {
                               )}
                             </dd>
                           </div>
+                          {remainingDetailColumns.map((column) => (
+                            <div key={column}>
+                              <dt>{formatColumnTitle(column)}</dt>
+                              <dd>{formatReportValue(column, report[column], report, concernsByKey) || '—'}</dd>
+                            </div>
+                          ))}
                         </dl>
                       </td>
                     </tr>
