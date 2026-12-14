@@ -23,7 +23,6 @@ export const StudentTeacherEvaluationPage = () => {
   const [activeTeacher, setActiveTeacher] = useState(null)
   const [step, setStep] = useState('form') // 'form' | 'success'
   const [ratings, setRatings] = useState({})
-  const [comments, setComments] = useState('')
   const [errorMsg, setErrorMsg] = useState(null)
 
   useEffect(() => {
@@ -75,7 +74,6 @@ export const StudentTeacherEvaluationPage = () => {
     setActiveTeacher(teacher)
     setStep('form')
     setRatings({})
-    setComments('')
     setErrorMsg(null)
   }
 
@@ -100,7 +98,6 @@ export const StudentTeacherEvaluationPage = () => {
           criterionId: Number(criterion.id),
           rating: ratings[criterion.id],
         })),
-        comment: comments.trim() || undefined,
       })
       setTeachers((prev) =>
         prev.map((teacher) =>
@@ -120,10 +117,9 @@ export const StudentTeacherEvaluationPage = () => {
     }
   }
 
-  // Clear all ratings and comments.
+  // Clear all ratings.
   const handleClearRatings = () => {
     setRatings({})
-    setComments('')
     setErrorMsg(null)
   }
 
@@ -395,46 +391,6 @@ export const StudentTeacherEvaluationPage = () => {
                         </div>
                       </div>
                     ))}
-                  </div>
-
-                  {/* Optional Comment Field */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.4rem',
-                      marginTop: '1.25rem',
-                    }}
-                  >
-                    <label
-                      htmlFor="eval-comments"
-                      style={{
-                        fontSize: '0.95rem',
-                        fontWeight: 600,
-                        color: '#2b3e83',
-                      }}
-                    >
-                      Comments / Suggestions{' '}
-                      <span style={{ fontWeight: 400, color: '#64748b' }}>
-                        (Optional)
-                      </span>
-                    </label>
-                    <textarea
-                      id="eval-comments"
-                      rows={3}
-                      placeholder="Share any constructive feedback or commendations..."
-                      value={comments}
-                      onChange={(e) => setComments(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '0.65rem 0.9rem',
-                        border: '1.5px solid #8fa2d4',
-                        borderRadius: '8px',
-                        fontSize: '0.9rem',
-                        fontFamily: 'inherit',
-                        resize: 'vertical',
-                      }}
-                    />
                   </div>
 
                   {/* Actions Footer */}
