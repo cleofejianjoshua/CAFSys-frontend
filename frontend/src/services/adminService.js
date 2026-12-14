@@ -47,6 +47,11 @@ export const adminService = {
     return response.data
   },
 
+  async deleteReport(id) {
+    const response = await api.delete(`/admin/reports/${encodeURIComponent(id)}`)
+    return response.data
+  },
+
   async createConcern(payload) {
     const response = await api.post('/admin/concerns', payload)
     return response.data

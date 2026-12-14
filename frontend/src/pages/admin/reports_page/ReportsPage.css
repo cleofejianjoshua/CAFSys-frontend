@@ -383,6 +383,7 @@
 
 .reports-table th button:focus-visible,
 .reports-action-button:focus-visible,
+.reports-delete-button:focus-visible,
 .reports-pagination button:focus-visible {
   outline: 3px solid rgb(55 72 156 / 35%);
   outline-offset: 3px;
@@ -489,6 +490,33 @@
 .reports-id-link:focus-visible {
   outline: 3px solid rgb(55 72 156 / 35%);
   outline-offset: 2px;
+}
+
+.reports-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid #efc3c0;
+  border-radius: var(--radius-sm);
+  background: #fff5f4;
+  color: #9f2520;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.reports-delete-button:hover:not(:disabled) {
+  border-color: #b42318;
+  background: #feeceb;
+}
+
+.reports-delete-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .reports-id-modal-overlay {

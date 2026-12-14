@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ChevronDown, ChevronRight, Download, X } from 'lucide-react'
+import { ChevronDown, ChevronRight, Download, Trash2, X } from 'lucide-react'
 import cafsysLogoImg from '../../../assets/cafsys-logo.png'
 import adminService from '../../../services/adminService'
 import { statusLabel } from '../../../utils/status'
@@ -177,6 +177,7 @@ const ReportsPage = () => {
   const [showConcernForm, setShowConcernForm] = useState(false)
   const [loading, setLoading] = useState(true)
   const [creating, setCreating] = useState(false)
+  const [deletingReportId, setDeletingReportId] = useState(null)
   const [downloadingAttachmentKey, setDownloadingAttachmentKey] = useState(null)
   const [previewAttachment, setPreviewAttachment] = useState(null)
   const [idDetailModal, setIdDetailModal] = useState(null)
@@ -256,6 +257,44 @@ const ReportsPage = () => {
     setSelectedReportIds((current) => current.includes(id)
       ? current.filter((selectedId) => selectedId !== id)
       : [...current, id])
+  }
+
+  const deleteReport = async (report) => {
+    if (report.id == null || String(report.id).trim() === '' || deletingReportId != null) return
+
+    const reportTitle = report.title || report.public_id || report.id
+    const confirmed = window.confirm(
+      `Delete report "${reportTitle}"? This action cannot be undone.`
+    )
+    if (!confirmed) return
+
+    try {
+      setDeletingReportId(String(report.id))
+      setErrorMsg(null)
+      await adminService.deleteReport(report.id)
+      setData((current) => ({
+        ...current,
+        reports: (current.reports || []).filter(
+          (item) => String(item.id) !== String(report.id)
+        ),
+      }))
+      setSelectedReportIds((current) =>
+        current.filter((selectedId) => String(selectedId) !== String(report.id))
+      )
+      if (String(expandedReportId) === String(report.id)) {
+        setExpandedReportId(null)
+      }
+
+      if ((data.reports || []).length === 1 && filters.page > 1) {
+        setFilters((current) => ({ ...current, page: Math.max(1, current.page - 1) }))
+      } else {
+        await loadReports()
+      }
+    } catch (error) {
+      setErrorMsg(error.message || 'Unable to delete report.')
+    } finally {
+      setDeletingReportId(null)
+    }
   }
 
   const closePreview = () => {
@@ -582,12 +621,12 @@ const ReportsPage = () => {
       <div className="reports-table-scroll reports-loading-skeleton" role="status" aria-label="Loading reports">
         <table className="reports-table" aria-hidden="true">
           <thead>
-            <tr>{Array.from({ length: 6 }, (_, index) => <th key={index}><LoadingSkeleton className="reports-skeleton-header" /></th>)}</tr>
+            <tr>{Array.from({ length: 7 }, (_, index) => <th key={index}><LoadingSkeleton className="reports-skeleton-header" /></th>)}</tr>
           </thead>
           <tbody>
             {Array.from({ length: 6 }, (_, row) => (
               <tr key={row}>
-                {Array.from({ length: 6 }, (_, column) => (
+                {Array.from({ length: 7 }, (_, column) => (
                   <td key={column}><LoadingSkeleton className={`reports-skeleton-cell reports-skeleton-cell-${column}`} /></td>
                 ))}
               </tr>
@@ -604,6 +643,7 @@ const ReportsPage = () => {
               {visibleColumns.map((column) => (
                 <th key={column} scope="col">{formatColumnTitle(column)}</th>
               ))}
+              <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -662,10 +702,23 @@ const ReportsPage = () => {
                         )}
                       </td>
                     ))}
+                    <td>
+                      <button
+                        type="button"
+                        className="reports-delete-button"
+                        aria-label={`Delete report ${report.public_id || report.id || index + 1}`}
+                        title={report.id == null || String(report.id).trim() === '' ? 'This report cannot be deleted because it has no ID.' : 'Delete report'}
+                        disabled={report.id == null || String(report.id).trim() === '' || deletingReportId != null}
+                        onClick={() => deleteReport(report)}
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                        {deletingReportId === String(report.id) ? 'Deleting…' : 'Delete'}
+                      </button>
+                    </td>
                   </tr>
                   {isExpanded && (
                     <tr className="reports-expanded-row">
-                      <td colSpan={visibleColumns.length + 1}>
+                      <td colSpan={visibleColumns.length + 2}>
                         <dl className="reports-expanded-details">
                           {topRowDetailColumns.map((column) => (
                             <div key={column}>
@@ -741,7 +794,7 @@ const ReportsPage = () => {
             })}
             {reports.length === 0 && (
               <tr>
-                <td colSpan={Math.max(visibleColumns.length + 1, 1)}>
+                <td colSpan={Math.max(visibleColumns.length + 2, 2)}>
                   No reports returned by the backend.
                 </td>
               </tr>
@@ -753,7 +806,7 @@ const ReportsPage = () => {
     <nav className="reports-pagination" aria-label="Reports pagination">
       <button type="button" onClick={() => setFilters((current) => ({ ...current, page: Math.max(1, current.page - 1) }))} disabled={filters.page <= 1}>Previous</button>
       <span>Page {filters.page}</span>
-      <button type="button" onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} disabled={reports.length < filters.limit}>Next</button>
+      <button type="button" onClick={() => setFilters((current) => ({ ...current, page: current.page + 1 }))} disabled={(data.reports || []).length < filters.limit}>Next</button>
     </nav>
     <span className="sr-only">{concerns.length} concerns currently loaded after the last promotion.</span>
     {idDetailModal && (
