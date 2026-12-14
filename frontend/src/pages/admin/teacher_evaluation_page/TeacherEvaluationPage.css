@@ -1,7 +1,7 @@
 .evaluation-results-page {
   flex: 1;
   min-height: calc(100vh - 72px);
-  padding: 52px 32px 48px;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
   background: var(--color-bg-page);
   color: var(--color-text-body);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -17,7 +17,7 @@
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 17px;
+  margin: 0 auto 1.5rem;
 }
 
 .evaluation-results-header h1 {
@@ -297,46 +297,61 @@
 }
 
 .evaluation-table-card {
+  margin: 0 auto;
   overflow: hidden;
-  border: 1.5px solid #9aa9d1;
-  border-radius: 8px;
+  border: 1px solid #c5cce2;
+  border-radius: 10px;
   background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 5%);
 }
 
 .evaluation-table-scroll {
   overflow-x: auto;
+  padding: 0.5rem 1rem;
+  border: 1px solid #d5dced;
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
 }
 
 .evaluation-table {
   width: 100%;
+  min-width: 760px;
   border-collapse: collapse;
-  text-align: left;
+  table-layout: fixed;
 }
 
 .evaluation-table th,
 .evaluation-table td {
-  height: 38px;
-  padding: 7px 20px;
-  border-bottom: 1px solid #edf0f5;
-  box-sizing: border-box;
-  white-space: nowrap;
+  padding: 0.95rem 0.8rem;
+  border-bottom: 1px solid #e8ecf4;
+  vertical-align: middle;
+  text-align: center;
 }
 
 .evaluation-table th {
-  color: var(--color-text-body);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  color: #4a5874;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .evaluation-table td {
-  color: var(--color-text-body);
-  font-size: 12px;
+  max-width: 220px;
+  overflow: hidden;
+  color: #34415b;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .evaluation-teacher-name {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.35rem;
   padding: 0;
   border: 0;
@@ -412,13 +427,36 @@
   font-weight: 600;
 }
 
-.evaluation-table tbody tr:hover {
-  background: #fafbff;
+.evaluation-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.evaluation-table tbody tr:not(.evaluation-criteria-detail-row):hover,
+.evaluation-table tbody tr.evaluation-row-expanded {
+  background: #f8f9fd;
+}
+
+.evaluation-table tbody tr:not(.evaluation-criteria-detail-row) {
+  cursor: pointer;
+}
+
+.evaluation-table tbody tr:not(.evaluation-criteria-detail-row):focus-visible {
+  outline: 3px solid rgb(55 72 156 / 35%);
+  outline-offset: -3px;
+}
+
+.evaluation-criteria-detail-row > td {
+  max-width: none;
+  padding: 1rem !important;
+  overflow: visible;
+  background: #f8f9fd;
+  text-align: left;
+  white-space: normal;
 }
 
 .evaluation-table-empty {
-  height: 210px !important;
-  color: #64748b !important;
+  height: 150px !important;
+  color: var(--color-text-muted) !important;
   text-align: center;
 }
 
@@ -431,13 +469,15 @@
 
 .evaluation-pagination {
   min-height: 52px;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 8px 12px;
-  box-sizing: border-box;
-  border-top: 1px solid #edf0f5;
-  color: #64708a;
-  font-size: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0.9rem 0.25rem;
+  border-top: 0;
+  color: #46536e;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .evaluation-page-size,
@@ -446,37 +486,41 @@
 }
 
 .evaluation-page-size select {
-  height: 28px;
-  padding: 3px 22px 3px 7px;
+  min-height: 44px;
+  padding: 0.65rem 0.8rem;
   border: 1px solid #cbd3e4;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
   background: #fff;
   color: #334155;
   font: inherit;
+  font-size: 0.9rem;
 }
 
 .evaluation-page-controls button {
-  height: 28px;
-  padding: 0 8px;
-  border: 1px solid #37489c;
-  border-radius: 5px;
+  min-height: 40px;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #aeb9d6;
+  border-radius: var(--radius-sm);
   background: #fff;
   color: #37489c;
   font: inherit;
-  font-size: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .evaluation-page-controls button:hover:not(:disabled) {
-  background: #37489c;
-  color: #fff;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .evaluation-page-controls button:disabled {
-  border-color: #cbd3e4;
-  color: #94a3b8;
+  border-color: #d7dce7;
+  background: #f1f3f8;
+  color: #737d92;
   cursor: not-allowed;
-  opacity: 0.7;
+  opacity: 1;
 }
 
 .evaluation-search input:focus-visible,

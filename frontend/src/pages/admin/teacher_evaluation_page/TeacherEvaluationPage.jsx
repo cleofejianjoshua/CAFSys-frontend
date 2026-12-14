@@ -346,7 +346,22 @@ const TeacherEvaluationPage = () => {
 
                     return (
                       <Fragment key={id}>
-                        <tr>
+                        <tr
+                          className={isExpanded ? 'evaluation-row-expanded' : ''}
+                          tabIndex={0}
+                          aria-expanded={isExpanded}
+                          onClick={(event) => {
+                            if (event.target.closest('button, input, select, textarea, a')) return
+                            setExpandedTeacherId(isExpanded ? null : String(id))
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.target !== event.currentTarget) return
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault()
+                              setExpandedTeacherId(isExpanded ? null : String(id))
+                            }
+                          }}
+                        >
                           <td>{teacher.teacher_id || teacher.public_id || teacher.employee_id || teacher.id || '—'}</td>
                           <td>
                             <button
