@@ -538,7 +538,7 @@ const ReportsPage = () => {
               <h2 id="reports-concern-title">Create a concern</h2>
               <p id="reports-concern-help">
                 Create a concern from {selectedReportIds.length} selected report{selectedReportIds.length === 1 ? '' : 's'}.
-                Leave fields blank to use details from the first report.
+                A title is required. Leave category blank to use details from the first report; description is optional.
               </p>
             </div>
             <button
@@ -552,7 +552,7 @@ const ReportsPage = () => {
             </button>
           </header>
           {errorMsg && <p className="reports-concern-error" role="alert">{errorMsg}</p>}
-          <label htmlFor="reports-concern-category">Category (optional)
+          <label htmlFor="reports-concern-category">Category
             <select id="reports-concern-category" autoFocus value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>
               <option value="">Select category</option>
               <option value="Facilities">Facilities</option>
@@ -563,8 +563,8 @@ const ReportsPage = () => {
               <option value="Others">Others</option>
             </select>
           </label>
-          <label htmlFor="reports-concern-title-input">Title (optional)
-            <input id="reports-concern-title-input" placeholder="e.g., Classroom air conditioning concerns" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
+          <label htmlFor="reports-concern-title-input">Title
+            <input id="reports-concern-title-input" required placeholder="e.g., Classroom air conditioning concerns" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} />
           </label>
           <label htmlFor="reports-concern-description">Description (optional)
             <textarea id="reports-concern-description" placeholder="e.g., The air conditioning in Room 204 is not working." value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} />
